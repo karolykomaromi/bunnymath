@@ -109,10 +109,9 @@ let tasks=[];
 let index=0;
 let score=0;
 let answered=false;
-let allowSound=true;
+let allowSound=false;
 let lastCountedAnimal=null;
 
-// A single reusable sprite keeps the count label crisp without adding DOM elements.
 const labelCanvas=document.createElement('canvas');
 labelCanvas.width=256;
 labelCanvas.height=160;
@@ -124,7 +123,6 @@ labelSprite.visible=false;
 labelSprite.renderOrder=10;
 
 function showCountLabel(animal,count){
- if(lastCountedAnimal) labelSprite.visible=false;
  labelContext.clearRect(0,0,labelCanvas.width,labelCanvas.height);
  labelContext.fillStyle='#fff8e9';
  labelContext.strokeStyle='#8a4cb2';
@@ -282,7 +280,7 @@ function animate(){
 function jumpAnimal(animal,count){
  animal.userData.baseY??=animal.position.y;
  showCountLabel(animal,count);
- jumpingAnimals.push({animal,start:performance.now(),duration:360});
+ jumpingAnimals.push({animal,start:performance.now(),duration:300});
 }
 
 function playCountingTip(){
@@ -309,16 +307,15 @@ function playCountingTip(){
    const continueCounting=()=>{
     if(advanced)return;
     advanced=true;
-    window.setTimeout(countNext,90);
+    window.setTimeout(countNext,70);
    };
-   // Start the jump just before speaking so the first syllable isn't lost to startup latency.
    jumpAnimal(critter,count);
    utterance.onend=continueCounting;
    utterance.onerror=continueCounting;
    speechSynthesis.speak(utterance);
   }else{
    jumpAnimal(critter,count);
-   window.setTimeout(countNext,340);
+   window.setTimeout(countNext,140);
   }
  };
  countNext();
@@ -370,15 +367,26 @@ function finish(){
  document.querySelector('#overlay').style.display='flex';
 }
 
+const soundButton=document.querySelector('#sound');
+function updateSoundButton(){
+ soundButton.textContent=allowSound?'🔊':'🔇';
+ soundButton.title=allowSound?'Magyar számolás be':'Magyar számolás ki';
+ soundButton.setAttribute('aria-label',soundButton.title);
+}
 document.querySelector('#tip').onclick=playCountingTip;
-document.querySelector('#sound').onclick=()=>{
+soundButton.onclick=()=>{
  allowSound=!allowSound;
- document.querySelector('#sound').textContent=allowSound?'🔊':'🔇';
- if(!allowSound&&'speechSynthesis' in window){speechSynthesis.cancel();tipRunId++;}
+ updateSoundButton();
+ if(!allowSound&&'speechSynthesis' in window){
+  speechSynthesis.cancel();
+  tipRunId++;
+ }
 };
+updateSoundButton();
+
 document.querySelector('#settings').onclick=()=>{
  document.querySelector('#modalTitle').textContent='Beállítások';
- document.querySelector('#modalText').textContent='A hangszóró gombbal kapcsolhatod ki és be a játék hangját.';
+ document.querySelector('#modalText').textContent='A hangszóró gombbal kapcsolhatod ki és be a magyar számolást.';
  document.querySelector('#modalButton').textContent='Vissza a játékhoz';
  document.querySelector('#overlay').style.display='flex';
 };
