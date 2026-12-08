@@ -639,6 +639,28 @@ function updateDots(){
    }"></span>`
   ).join('');
 }
+ 
+function resize(){
+
+ const mobile=window.innerWidth<=760;
+
+ if(mobile){
+  canvas.style.top='20%';
+  canvas.style.height='44%';
+ }else{
+  canvas.style.top='0';
+  canvas.style.height='100%';
+ }
+
+ renderer.setSize(
+  canvas.clientWidth,
+  canvas.clientHeight,
+  false
+ );
+
+ camera.aspect=canvas.clientWidth/canvas.clientHeight;
+ camera.updateProjectionMatrix();
+} 
 
 function loadTask(){
  if(index>=10){
@@ -718,34 +740,6 @@ function finish(){
  document.querySelector('#overlay').style.display='flex';
 }
 
-
-function resize(){
-
- const mobile=window.innerWidth<=760;
-
- if(mobile){
-  canvas.style.top='20%';
-  canvas.style.height='44%';
- }else{
-  canvas.style.top='0';
-  canvas.style.height='100%';
- }
-
- renderer.setSize(
-  canvas.clientWidth,
-  canvas.clientHeight
- );
-
- camera.aspect=
-  canvas.clientWidth/canvas.clientHeight;
-
- camera.updateProjectionMatrix();
-
- if(tasks[index]){
-  renderGroups(tasks[index].a,tasks[index].b);
- }
-}
-
 document.querySelector('#tip').onclick=()=>{
  document.querySelector('#feedback').textContent=
   'Tipp: haladj szigetről szigetre, és számold meg az állatokat!';
@@ -778,8 +772,17 @@ document.querySelector('#modalButton').onclick=()=>{
 };
 
 tasks=makeTasks();
+
 resize();
-addEventListener('resize',resize);
+
+addEventListener('resize',()=>{
+ resize();
+
+ if(tasks[index]){
+  renderGroups(tasks[index].a,tasks[index].b);
+ }
+});
+
 loadTask();
 </script>
 </body>
