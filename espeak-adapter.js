@@ -67,7 +67,8 @@
           return;
         }
         engine.set_voice(hungarian.identifier);
-        engine.set_rate(220);
+        engine.set_pitch(82);
+        engine.set_rate(255);
         engineReady = true;
         processQueue();
       });
