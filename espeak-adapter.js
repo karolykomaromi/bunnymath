@@ -129,7 +129,7 @@
 
           // A modest pitch lift keeps the voice bright without making it
           // unnaturally fast or distorting the spoken counting sequence.
-          source.playbackRate.value = 1.55;
+          source.playbackRate.value = 4.55;
 
           const filter = context.createBiquadFilter();
           filter.type = 'highshelf';
