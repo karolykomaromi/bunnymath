@@ -151,10 +151,13 @@ function makeIsland(x,z,count){
  }
 
  for(let j=0;j<count;j++){
-  const a=(j/count)*Math.PI*2+Math.PI/2;
   const ring=count===1?0:count<=3?.83:count<=5?1.05:1.27;
+  const angle=(j/count)*Math.PI*2+Math.PI/2;
+  // Put a pair across the island's width, rather than one behind the other.
+  const x=count===2?(j===0?-ring:ring):Math.cos(angle)*ring;
+  const z=count===2?0:Math.sin(angle)*ring;
   const critter=animal(animalTypes[Math.floor(Math.random()*animalTypes.length)]);
-  critter.position.set(Math.cos(a)*ring,.59,Math.sin(a)*ring);
+  critter.position.set(x,.59,z);
   critter.rotation.y=Math.atan2(-critter.position.x,4-critter.position.z);
   const scale=count>=7?.83:count>=5?.9:1;
   critter.scale.setScalar(scale);
@@ -168,10 +171,14 @@ function renderGroups(a,b){
  const mobile=window.innerWidth<=760;
  const islandCount=a;
  const animalsPerIsland=b;
- const cols=mobile?Math.min(2,islandCount):islandCount<=3?islandCount:Math.min(4,Math.ceil(Math.sqrt(islandCount*1.35)));
+ // A wider mobile grid uses the available landscape-shaped canvas better,
+ // keeping many islands from stacking into a tall, tiny-looking column.
+ const cols=mobile
+  ?Math.min(islandCount,4,Math.ceil(Math.sqrt(islandCount*1.8)))
+  :islandCount<=3?islandCount:Math.min(4,Math.ceil(Math.sqrt(islandCount*1.35)));
  const rows=Math.ceil(islandCount/cols);
- const spacingX=mobile?3.5:(islandCount>=8?4.7:5.25);
- const spacingZ=mobile?3.6:5.0;
+ const spacingX=mobile?4.25:(islandCount>=8?4.7:5.25);
+ const spacingZ=mobile?4.1:5.0;
  const startX=-(cols-1)*spacingX/2;
  const startZ=-(rows-1)*spacingZ/2;
 
@@ -179,7 +186,7 @@ function renderGroups(a,b){
   const c=i%cols;
   const r=Math.floor(i/cols);
   const island=makeIsland(startX+c*spacingX,startZ+r*spacingZ,animalsPerIsland);
-  if(mobile) island.scale.setScalar(.68);
+  if(mobile) island.scale.setScalar(.8);
  }
 
  const width=Math.max((cols-1)*spacingX+4.8,5);
