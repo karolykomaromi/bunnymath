@@ -37,8 +37,9 @@ body{
 }
 .progress b{font-size:17px}
 .dots{display:flex;gap:8px;justify-content:center;margin-top:6px}
-.dot{width:15px;height:15px;border-radius:50%;background:white;border:2px solid #e5dfd6}
-.dot.done{background:#9c65c2;border-color:#8051a8}
+.dot{width:15px;height:15px;border-radius:50%;background:white;border:2px solid #e5dfd6;flex:none}
+.dot.done{background:#45b96b;border-color:#27894a;box-shadow:0 1px 3px #27894a55}
+.dot.incorrect{background:#ed6262;border-color:#bd3838;box-shadow:0 1px 3px #bd383855}
 .dot.current{background:#f5a45d;border-color:#cf7b39}
 .tools{display:flex;gap:14px}
 .tool{
