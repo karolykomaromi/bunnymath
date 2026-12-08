@@ -66,7 +66,7 @@
         }
         engine.set_voice(hungarian.identifier);
         engine.set_pitch(99);
-        engine.set_rate(275);
+        engine.set_rate(99);
         engineReady = true;
         processQueue();
       });
@@ -114,7 +114,7 @@
           // Extra eSpeak-independent pitch lift.  Playback-rate shifts pitch and
           // speed; 1.55 makes a small, cute “squirrel/hamster” voice while keeping
           // the normal counting cadence controlled by the caller.
-          source.playbackRate.value = 1.55;
+          source.playbackRate.value = 5.55;
 
           // Mild formant-brightening filter to avoid an overly low/creepy result.
           const filter = context.createBiquadFilter();
