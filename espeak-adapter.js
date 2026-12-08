@@ -46,8 +46,6 @@
         return;
       }
 
-      // The CDN worker is imported by a same-origin blob worker; locateFile points
-      // the generated Emscripten loader at its matching data file on the same CDN.
       const bootstrap = `var Module={locateFile:function(file){return ${JSON.stringify(base)}+file;}};importScripts(${JSON.stringify(base + 'espeakng.worker.js')});`;
       const workerUrl = URL.createObjectURL(new Blob([bootstrap], { type: 'text/javascript' }));
       try {
@@ -67,8 +65,8 @@
           return;
         }
         engine.set_voice(hungarian.identifier);
-        engine.set_pitch(82);
-        engine.set_rate(255);
+        engine.set_pitch(99);
+        engine.set_rate(275);
         engineReady = true;
         processQueue();
       });
@@ -109,9 +107,23 @@
             channel.set(chunk, offset);
             offset += chunk.length;
           }
+
           const source = context.createBufferSource();
           source.buffer = audio;
-          source.connect(context.destination);
+
+          // Extra eSpeak-independent pitch lift.  Playback-rate shifts pitch and
+          // speed; 1.55 makes a small, cute “squirrel/hamster” voice while keeping
+          // the normal counting cadence controlled by the caller.
+          source.playbackRate.value = 1.55;
+
+          // Mild formant-brightening filter to avoid an overly low/creepy result.
+          const filter = context.createBiquadFilter();
+          filter.type = 'highshelf';
+          filter.frequency.value = 900;
+          filter.gain.value = 4;
+
+          source.connect(filter);
+          filter.connect(context.destination);
           activeSource = source;
           source.onended = () => {
             if (run !== generation) return;
