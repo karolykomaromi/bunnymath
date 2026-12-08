@@ -2,214 +2,213 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nyusziország – Szorzótábla-kaland</title>
-  <style>
-    * { box-sizing: border-box; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Állatkert – Szorzó kaland</title>
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Trebuchet MS", Arial, sans-serif;
-      color: #493c55;
-      background: linear-gradient(180deg, #e8f8ff 0%, #f5f0ff 55%, #fff1e8 100%);
-    }
+<style>
+* { box-sizing: border-box; }
 
-    header {
-      text-align: center;
-      padding: 22px 12px 10px;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  color: #493c55;
+  background: linear-gradient(180deg, #e8f4ff, #f8f0ff 65%, #fff3e8);
+}
 
-    h1 {
-      margin: 0;
-      font-size: clamp(2rem, 5vw, 3rem);
-      color: #8155a6;
-      text-shadow: 2px 3px 0 white;
-    }
+header {
+  text-align: center;
+  padding: 18px 10px 8px;
+}
 
-    header p {
-      margin: 8px 0;
-      font-size: 1.05rem;
-    }
+h1 {
+  margin: 0;
+  color: #73529a;
+  font-size: clamp(2rem, 5vw, 3rem);
+  text-shadow: 2px 3px white;
+}
 
-    .game {
-      width: min(1050px, 94%);
-      margin: 12px auto 35px;
-    }
+header p { margin: 7px 0; }
 
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: white;
-      border-radius: 18px;
-      padding: 12px 18px;
-      box-shadow: 0 5px 18px #7455a522;
-      margin-bottom: 14px;
-      font-weight: bold;
-    }
+.game {
+  width: min(1100px, 96%);
+  margin: 12px auto 30px;
+}
 
-    .stars {
-      color: #efa928;
-      font-size: 1.4rem;
-      letter-spacing: 3px;
-    }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: white;
+  border-radius: 20px;
+  padding: 12px 20px;
+  box-shadow: 0 5px 18px #7455a522;
+  font-weight: bold;
+  margin-bottom: 14px;
+}
 
-    .scene-wrap {
-      background: linear-gradient(#c9edff, #dff6e9);
-      border: 5px solid white;
-      border-radius: 24px;
-      overflow: hidden;
-      box-shadow: 0 8px 25px #7455a522;
-      position: relative;
-    }
+.stars {
+  color: #efa928;
+  font-size: 1.4rem;
+  letter-spacing: 3px;
+}
 
-    #scene {
-      width: 100%;
-      height: 390px;
-      display: block;
-    }
+.scene-wrap {
+  background: linear-gradient(#bfe9ff, #d9f3d0);
+  border: 5px solid white;
+  border-radius: 25px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 8px 25px #7455a522;
+}
 
-    .scene-label {
-      position: absolute;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #ffffffdf;
-      border-radius: 20px;
-      padding: 7px 15px;
-      font-weight: bold;
-      font-size: .95rem;
-      white-space: nowrap;
-      pointer-events: none;
-    }
+#scene {
+  width: 100%;
+  height: 440px;
+  display: block;
+}
 
-    .question-card {
-      background: white;
-      margin-top: 16px;
-      padding: 22px;
-      border-radius: 24px;
-      box-shadow: 0 6px 20px #7455a522;
-      text-align: center;
-    }
+.scene-label {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffffeb;
+  border-radius: 22px;
+  padding: 9px 18px;
+  font-weight: bold;
+  font-size: .95rem;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
 
-    .question-number {
-      color: #9674b1;
-      font-weight: bold;
-      margin-bottom: 8px;
-    }
+.question-card, .finish {
+  background: white;
+  margin-top: 16px;
+  padding: 22px;
+  border-radius: 24px;
+  box-shadow: 0 6px 20px #7455a522;
+  text-align: center;
+}
 
-    .question {
-      font-size: clamp(2rem, 6vw, 3.2rem);
-      font-weight: 900;
-      color: #65438d;
-      margin: 5px 0 20px;
-    }
+.question-number {
+  color: #9674b1;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
 
-    .answers {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      max-width: 600px;
-      margin: auto;
-    }
+.question {
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
+  font-weight: 900;
+  color: #65438d;
+  margin: 5px 0 8px;
+}
 
-    .answer {
-      border: 3px solid #e4d7f3;
-      background: #f8f2ff;
-      color: #65438d;
-      border-radius: 17px;
-      padding: 15px 8px;
-      font-size: 1.7rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: .15s;
-      min-height: 65px;
-    }
+.group-hint {
+  color: #846c9a;
+  font-size: 1rem;
+  margin: 0 0 20px;
+}
 
-    .answer:hover:not(:disabled) {
-      transform: translateY(-3px);
-      background: #efe2ff;
-      border-color: #b995df;
-    }
+.answers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  max-width: 650px;
+  margin: auto;
+}
 
-    .answer:disabled { cursor: default; opacity: 1; }
+.answer {
+  border: 3px solid #e4d7f3;
+  background: #f8f2ff;
+  color: #65438d;
+  border-radius: 18px;
+  padding: 16px 8px;
+  font-size: 1.9rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .15s;
+  min-height: 72px;
+}
 
-    .answer.correct {
-      background: #d9f7df;
-      border-color: #66c77c;
-      color: #24763a;
-    }
+.answer:hover:not(:disabled) {
+  transform: translateY(-3px);
+  background: #efe2ff;
+  border-color: #b995df;
+}
 
-    .answer.wrong {
-      background: #ffe0e0;
-      border-color: #ed8585;
-      color: #a33b3b;
-    }
+.answer:disabled { cursor: default; opacity: 1; }
 
-    .feedback {
-      min-height: 36px;
-      margin: 15px 0 5px;
-      font-size: 1.15rem;
-      font-weight: bold;
-    }
+.answer.correct {
+  background: #d9f7df;
+  border-color: #66c77c;
+  color: #24763a;
+}
 
-    .next, .restart {
-      border: 0;
-      border-radius: 18px;
-      background: #8b65b5;
-      color: white;
-      padding: 13px 28px;
-      font-size: 1.1rem;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #67468d;
-      margin-top: 8px;
-    }
+.answer.wrong {
+  background: #ffe0e0;
+  border-color: #ed8585;
+  color: #a33b3b;
+}
 
-    .next:hover, .restart:hover { background: #76509f; }
-    .next:active, .restart:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #67468d;
-    }
+.feedback {
+  min-height: 38px;
+  margin: 15px 0 5px;
+  font-size: 1.15rem;
+  font-weight: bold;
+}
 
-    .hidden { display: none; }
+.next, .restart {
+  border: 0;
+  border-radius: 18px;
+  background: #8b65b5;
+  color: white;
+  padding: 13px 28px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #67468d;
+  margin-top: 8px;
+}
 
-    .finish {
-      background: white;
-      border-radius: 24px;
-      padding: 35px 20px;
-      text-align: center;
-      margin-top: 16px;
-      box-shadow: 0 6px 20px #7455a522;
-    }
+.next:hover, .restart:hover { background: #76509f; }
 
-    .finish h2 {
-      color: #8056a6;
-      font-size: 2rem;
-    }
+.hidden { display: none; }
 
-    .big-bunny { font-size: 4rem; }
+.finish {
+  padding: 35px 20px;
+}
 
-    @media (max-width: 600px) {
-      #scene { height: 330px; }
-      .answers { gap: 7px; }
-      .answer { font-size: 1.35rem; padding: 12px 5px; }
-      .question-card { padding: 16px 10px; }
-    }
-  </style>
+.finish h2 {
+  color: #8056a6;
+  font-size: 2rem;
+}
+
+.big-animal { font-size: 4rem; }
+
+@media (max-width: 650px) {
+  #scene { height: 350px; }
+  .answers { gap: 7px; }
+  .answer { font-size: 1.4rem; min-height: 60px; }
+  .question-card { padding: 16px 10px; }
+  .scene-label { font-size: .8rem; }
+}
+</style>
 </head>
+
 <body>
 
 <header>
-  <h1>🐰 Nyusziország 🥕</h1>
-  <p>Segíts a nyusziknak megszámolni a répákat!</p>
+  <h1>🐾 Állatkert-kaland 🐾</h1>
+  <p>Számold meg az állatkákat, és segíts nekik!</p>
 </header>
 
 <main class="game">
+
   <div class="topbar">
     <span id="progress">1. kérdés / 10</span>
     <span>⭐ Pontjaid: <span id="score">0</span></span>
@@ -217,117 +216,152 @@
   </div>
 
   <div class="scene-wrap">
-    <div class="scene-label" id="sceneLabel">Hány nyuszit látsz összesen?</div>
+    <div class="scene-label" id="sceneLabel">
+      Számold meg az állatkákat!
+    </div>
     <div id="scene"></div>
   </div>
 
   <section class="question-card" id="quiz">
     <div class="question-number" id="questionNumber">1. kérdés</div>
-    <div class="question" id="question">2 × 3 = ?</div>
+    <div class="question" id="question">3 × 7 = ?</div>
+    <div class="group-hint" id="groupHint"></div>
+
     <div class="answers" id="answers"></div>
     <div class="feedback" id="feedback" aria-live="polite"></div>
-    <button class="next hidden" id="nextButton">Következő kérdés ➜</button>
+
+    <button class="next hidden" id="nextButton">
+      Következő kérdés ➜
+    </button>
   </section>
 
   <section class="finish hidden" id="finish">
-    <div class="big-bunny">🐰🎉🥕</div>
+    <div class="big-animal">🐼🐰🦊🎉</div>
     <h2>Ügyes voltál!</h2>
     <p id="finalScore"></p>
     <p id="finalMessage"></p>
     <button class="restart" id="restartButton">Új játék! 🔄</button>
   </section>
+
 </main>
 
 <script type="module">
 import * as THREE from
   "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-/* -------------------------
-   3D NYUSZIORSZÁG
-------------------------- */
+/* ===================================
+   3D JELENET
+=================================== */
 
-const sceneContainer = document.getElementById("scene");
+const container = document.getElementById("scene");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xc9edff);
 
 const camera = new THREE.PerspectiveCamera(
-  42,
-  sceneContainer.clientWidth / sceneContainer.clientHeight,
+  38,
+  container.clientWidth / container.clientHeight,
   0.1,
   100
 );
-camera.position.set(0, 10, 17);
+
+camera.position.set(0, 17, 15);
 camera.lookAt(0, 0, 0);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
   alpha: false
 });
+
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(
-  sceneContainer.clientWidth,
-  sceneContainer.clientHeight
-);
+renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-sceneContainer.appendChild(renderer.domElement);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x83a878, 2));
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8dbb80, 2.1));
 
 const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-sun.position.set(-5, 10, 8);
+sun.position.set(-7, 12, 9);
 sun.castShadow = true;
 scene.add(sun);
 
-const groundGeometry = new THREE.PlaneGeometry(200, 200);
-const groundMaterial = new THREE.MeshStandardMaterial({
-  color: 0xb5e7a5,
-  roughness: 1
-});
-const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+/* Talaj */
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(100, 100),
+  new THREE.MeshStandardMaterial({ color: 0x9bd68c })
+);
+
 ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.18;
+ground.position.y = -0.25;
 ground.receiveShadow = true;
 scene.add(ground);
 
-const bunnyGroups = [];
-let animationTime = 0;
+/* Anyagok */
 
-function material(color, roughness = 0.8) {
+function mat(color, roughness = 0.85) {
   return new THREE.MeshStandardMaterial({ color, roughness });
 }
 
-const whiteMat = material(0xfff8ef);
-const pinkMat = material(0xf5a9bd);
-const darkMat = material(0x453747);
-const noseMat = material(0xef8da9);
-const islandMat = material(0x8ed17d);
-const islandTopMat = material(0xb5e99b);
-const flowerMat = material(0xffd66e);
+const white = mat(0xfff8ef);
+const pink = mat(0xf5a9bd);
+const dark = mat(0x443746);
+const orange = mat(0xef984e);
+const brown = mat(0x9c704e);
+const yellow = mat(0xffdc58);
+const black = mat(0x28272c);
+const pandaWhite = mat(0xfff9f0);
+const grass = mat(0x86cd70);
+const grassLight = mat(0xb2e58d);
+const flower = mat(0xffd66e);
 
-function addSphere(parent, mat, x, y, z, sx, sy, sz) {
+const generatedObjects = [];
+const animatedAnimals = [];
+
+function addGenerated(obj) {
+  obj.userData.generated = true;
+  generatedObjects.push(obj);
+  scene.add(obj);
+  return obj;
+}
+
+function sphere(parent, material, x, y, z, sx, sy, sz) {
   const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 20, 16),
-    mat
+    new THREE.SphereGeometry(1, 24, 20),
+    material
   );
+
   mesh.position.set(x, y, z);
   mesh.scale.set(sx, sy, sz);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   parent.add(mesh);
+
   return mesh;
 }
 
+function cone(parent, material, x, y, z, radius, height, rotation = 0) {
+  const mesh = new THREE.Mesh(
+    new THREE.ConeGeometry(radius, height, 5),
+    material
+  );
 
-const animalTypes = [
-  "bunny",
-  "cat",
-  "fox",
-  "bear",
-  "panda",
-  "chick"
-];
+  mesh.position.set(x, y, z);
+  mesh.rotation.z = rotation;
+  mesh.castShadow = true;
+  parent.add(mesh);
+
+  return mesh;
+}
+
+/* ===================================
+   ÁLLATKÁK
+=================================== */
+
+const animalTypes = ["bunny", "cat", "fox", "bear", "panda", "chick"];
 
 function createAnimal(x, z, parent) {
   const type = animalTypes[
@@ -335,234 +369,278 @@ function createAnimal(x, z, parent) {
   ];
 
   const animal = new THREE.Group();
-  animal.position.set(x, 0.18, z);
+  animal.position.set(x, 0.3, z);
   parent.add(animal);
 
-  const colors = {
-    bunny: 0xfff8ef,
-    cat: 0xffd5a5,
-    fox: 0xef914b,
-    bear: 0xa87953,
-    panda: 0xfff8ef,
-    chick: 0xffdf55
-  };
+  let bodyMat = white;
+  let earMat = white;
 
-  const bodyMat = material(colors[type]);
-  const earMat = material(
-    type === "panda" ? 0x292929 :
-    type === "fox" ? 0xc76c32 :
-    type === "bunny" ? 0xfff8ef :
-    colors[type]
-  );
+  if (type === "cat") bodyMat = mat(0xc4b9b1);
+  if (type === "fox") bodyMat = orange;
+  if (type === "bear") bodyMat = brown;
+  if (type === "panda") bodyMat = pandaWhite;
+  if (type === "chick") bodyMat = yellow;
 
-  const pink = material(0xf5a9bd);
-  const dark = material(0x453747);
-  const white = material(0xffffff);
-  const orange = material(0xf28b35);
+  earMat = type === "panda" ? black : bodyMat;
 
-  // Test és fej
-  addSphere(animal, bodyMat, 0, 0.38, 0,
-    0.34, 0.39, 0.28);
+  // Test
+  sphere(animal, bodyMat, 0, 0.42, 0, 0.42, 0.46, 0.35);
 
-  addSphere(animal, bodyMat, 0, 0.91, 0,
-    0.34, 0.33, 0.3);
+  // Fej
+  sphere(animal, bodyMat, 0, 1.05, 0, 0.4, 0.39, 0.35);
 
-  // Fülek – állatfajta szerint
+  // Fülek
   if (type === "bunny") {
     for (const side of [-1, 1]) {
-      const ear = addSphere(
-        animal, bodyMat, side * 0.17, 1.35, 0,
-        0.105, 0.34, 0.09
+      const ear = sphere(
+        animal, white,
+        side * 0.19, 1.55, 0,
+        0.13, 0.38, 0.11
       );
-      ear.rotation.z = side * 0.18;
+      ear.rotation.z = side * 0.13;
 
-      const inner = addSphere(
-        animal, pink, side * 0.17, 1.36, 0.083,
-        0.055, 0.24, 0.025
+      const inner = sphere(
+        animal, pink,
+        side * 0.19, 1.56, 0.1,
+        0.065, 0.27, 0.025
       );
-      inner.rotation.z = side * 0.18;
+      inner.rotation.z = side * 0.13;
     }
   } else if (type === "cat" || type === "fox") {
     for (const side of [-1, 1]) {
-      const ear = new THREE.Mesh(
-        new THREE.ConeGeometry(0.17, 0.48, 4),
-        earMat
+      cone(
+        animal, earMat,
+        side * 0.24, 1.43, 0,
+        0.19, 0.5, side * -0.12
       );
-      ear.position.set(side * 0.2, 1.24, 0);
-      ear.rotation.z = side * -0.15;
-      ear.castShadow = true;
-      animal.add(ear);
 
       if (type === "cat") {
-        addSphere(animal, pink,
-          side * 0.2, 1.25, 0.105,
-          0.07, 0.13, 0.025);
+        sphere(
+          animal, pink,
+          side * 0.24, 1.43, 0.1,
+          0.075, 0.15, 0.025
+        );
       }
     }
   } else {
-    // Mackó, panda, csibe: kerek fülek
     for (const side of [-1, 1]) {
-      addSphere(
+      sphere(
         animal, earMat,
-        side * 0.25, 1.16, 0,
-        0.14, 0.15, 0.11
+        side * 0.3, 1.32, 0,
+        0.17, 0.17, 0.13
       );
     }
   }
 
   // Panda szemfoltok
   if (type === "panda") {
-    addSphere(animal, dark, -0.13, 0.98, 0.26,
-      0.09, 0.11, 0.035);
-    addSphere(animal, dark, 0.13, 0.98, 0.26,
-      0.09, 0.11, 0.035);
+    sphere(animal, black, -0.15, 1.08, 0.29,
+      0.11, 0.13, 0.05);
+    sphere(animal, black, 0.15, 1.08, 0.29,
+      0.11, 0.13, 0.05);
   }
 
   // Szemek
   for (const side of [-1, 1]) {
-    addSphere(
+    sphere(
       animal, dark,
-      side * 0.12, 0.98, 0.29,
-      0.035, 0.045, 0.025
+      side * 0.14, 1.1, 0.33,
+      0.045, 0.055, 0.03
     );
   }
 
   // Orr vagy csőr
   if (type === "chick") {
-    const beak = new THREE.Mesh(
-      new THREE.ConeGeometry(0.09, 0.16, 4),
-      orange
-    );
-    beak.rotation.x = Math.PI / 2;
-    beak.position.set(0, 0.86, 0.34);
-    animal.add(beak);
+    cone(animal, orange, 0, 0.96, 0.39, 0.1, 0.18, Math.PI / 2);
   } else {
-    addSphere(
+    sphere(
       animal,
       type === "fox" ? orange : pink,
-      0, 0.86, 0.3,
-      0.055, 0.04, 0.035
+      0, 0.96, 0.37,
+      0.065, 0.05, 0.04
     );
   }
 
   // Pofi
   if (type !== "panda" && type !== "chick") {
-    addSphere(animal, pink, -0.2, 0.83, 0.23,
-      0.075, 0.045, 0.025);
-    addSphere(animal, pink, 0.2, 0.83, 0.23,
-      0.075, 0.045, 0.025);
+    sphere(animal, pink, -0.23, 0.91, 0.29,
+      0.085, 0.055, 0.035);
+    sphere(animal, pink, 0.23, 0.91, 0.29,
+      0.085, 0.055, 0.035);
   }
 
   // Farok
-  addSphere(animal, bodyMat, 0, 0.25, -0.28,
-    0.13, 0.13, 0.13);
+  sphere(animal, bodyMat, 0, 0.3, -0.34,
+    0.15, 0.15, 0.15);
 
   animal.userData.phase = Math.random() * Math.PI * 2;
-  bunnyGroups.push(animal);
+  animatedAnimals.push(animal);
 }
 
-  
-function clearBunnyWorld() {
-  for (const child of [...scene.children]) {
-    if (child.userData.generated) {
-      scene.remove(child);
-      child.traverse(obj => {
-        if (obj.geometry) obj.geometry.dispose();
-      });
-    }
-  }
-  bunnyGroups.length = 0;
-}
+/* ===================================
+   SZIGETEK
+=================================== */
 
-function createIsland(x, z, bunnyCount) {
+function createIsland(x, z, animalCount) {
   const island = new THREE.Group();
   island.position.set(x, 0, z);
-  island.userData.generated = true;
-  scene.add(island);
+  addGenerated(island);
 
+  // Sziget oldala
   const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.05, 2.2, 0.35, 32),
-    islandMat
+    new THREE.CylinderGeometry(1.75, 1.9, 0.38, 40),
+    grass
   );
+
   base.position.y = 0;
-  base.receiveShadow = true;
   base.castShadow = true;
+  base.receiveShadow = true;
   island.add(base);
 
+  // Felső fűréteg
   const top = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.95, 2.05, 0.12, 32),
-    islandTopMat
+    new THREE.CylinderGeometry(1.72, 1.75, 0.13, 40),
+    grassLight
   );
-  top.position.y = 0.22;
+
+  top.position.y = 0.23;
+  top.receiveShadow = true;
   island.add(top);
 
-  // Apró virágok a sziget szélén
-  for (let i = 0; i < 5; i++) {
-    const angle = (i / 5) * Math.PI * 2;
-    const fx = Math.cos(angle) * 1.65;
-    const fz = Math.sin(angle) * 1.4;
+  // Virágok a szélén
+  for (let i = 0; i < 7; i++) {
+    const angle = (i / 7) * Math.PI * 2;
+    const fx = Math.cos(angle) * 1.48;
+    const fz = Math.sin(angle) * 1.38;
 
-    addSphere(island, flowerMat, fx, 0.34, fz, 0.09, 0.09, 0.09);
+    sphere(island, flower, fx, 0.33, fz, 0.07, 0.07, 0.07);
   }
 
-  // Nyuszik rácsban: 1-10 nyuszi is elfér egy szigeten
-  const columns = Math.min(4, Math.ceil(Math.sqrt(bunnyCount)));
-  const rows = Math.ceil(bunnyCount / columns);
-  const spacingX = columns === 1 ? 0 : 0.78;
-  const spacingZ = rows === 1 ? 0 : 0.78;
+  /*
+    Kör alakú elrendezés:
+    2 állat: egymással szemben
+    3 állat: egyenletesen elosztva
+  */
 
-  for (let i = 0; i < bunnyCount; i++) {
+  const radius = animalCount === 2 ? 0.75 : 0.85;
+
+  for (let i = 0; i < animalCount; i++) {
+    const angle =
+      (i / animalCount) * Math.PI * 2 - Math.PI / 2;
+
+    const ax = Math.cos(angle) * radius;
+    const az = Math.sin(angle) * radius;
+
+    createAnimal(ax, az, island);
+  }
+}
+
+/* ===================================
+   SZIGETEK ELRENDEZÉSE
+=================================== */
+
+function clearWorld() {
+  for (const obj of generatedObjects) {
+    scene.remove(obj);
+
+    obj.traverse(child => {
+      if (child.geometry) child.geometry.dispose();
+    });
+  }
+
+  generatedObjects.length = 0;
+  animatedAnimals.length = 0;
+}
+
+function updateVisualization(questionA, questionB) {
+  clearWorld();
+
+  // A nagyobbik szám a szigetek száma.
+  // A kisebbik szám az állatkák száma szigetenként.
+  const islandCount = Math.max(questionA, questionB);
+  const animalsPerIsland = Math.min(questionA, questionB);
+
+  // Legfeljebb 5 sziget kerüljön egy sorba.
+  const columns = Math.min(5, islandCount);
+  const rows = Math.ceil(islandCount / columns);
+
+  const spacingX = 4.0;
+  const spacingZ = 4.0;
+
+  for (let i = 0; i < islandCount; i++) {
     const col = i % columns;
     const row = Math.floor(i / columns);
 
-    const xPos = (col - (columns - 1) / 2) * spacingX;
-    const zPos = (row - (rows - 1) / 2) * spacingZ;
+    const rowCount = Math.min(columns, islandCount - row * columns);
 
-    createAnimal(xPos, zPos, island);
-  }
-}
+    const x = (col - (rowCount - 1) / 2) * spacingX;
+    const z = (row - (rows - 1) / 2) * spacingZ;
 
-function updateVisualization(groups, perGroup) {
-  clearBunnyWorld();
-
-  const spacing = 5.1;
-  const totalWidth = (groups - 1) * spacing;
-
-  for (let i = 0; i < groups; i++) {
-    const x = i * spacing - totalWidth / 2;
-    createIsland(x, 0, perGroup);
+    createIsland(x, z, animalsPerIsland);
   }
 
-document.getElementById("sceneLabel").textContent =
-  "Számold meg az állatokat a csoportokban! 🐾";
+  document.getElementById("sceneLabel").textContent =
+    "Számold meg az állatkákat! 🐾";
+
+  // A kamera a szigetek teljes elrendezéséhez igazodik.
+  const worldWidth = (columns - 1) * spacingX + 4.2;
+  const worldDepth = (rows - 1) * spacingZ + 4.2;
+
+  const aspect = container.clientWidth / container.clientHeight;
+  const requiredHeight = Math.max(
+    worldDepth * 1.2,
+    worldWidth / aspect * 1.05
+  );
+
+  const distance = Math.max(15, requiredHeight * 1.65);
+
+  camera.position.set(0, distance * 0.78, distance);
+  camera.lookAt(0, 0, 0);
 }
+
+/* ===================================
+   ANIMÁCIÓ
+=================================== */
+
+let clock = 0;
 
 function animate() {
   requestAnimationFrame(animate);
-  animationTime += 0.035;
+  clock += 0.035;
 
-  bunnyGroups.forEach(bunny => {
-    const phase = bunny.userData.phase;
-    bunny.position.y =
-      0.18 + Math.abs(Math.sin(animationTime * 2 + phase)) * 0.16;
-    bunny.rotation.y = Math.sin(animationTime + phase) * 0.08;
+  animatedAnimals.forEach(animal => {
+    const phase = animal.userData.phase;
+
+    animal.position.y =
+      0.3 + Math.abs(Math.sin(clock * 2 + phase)) * 0.12;
+
+    animal.rotation.y =
+      Math.sin(clock + phase) * 0.07;
   });
 
   renderer.render(scene, camera);
 }
+
 animate();
 
 window.addEventListener("resize", () => {
-  const width = sceneContainer.clientWidth;
-  const height = sceneContainer.clientHeight;
-  camera.aspect = width / height;
+  camera.aspect = container.clientWidth / container.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(width, height);
+
+  renderer.setSize(
+    container.clientWidth,
+    container.clientHeight
+  );
+
+  if (questions.length && current < questions.length) {
+    const q = questions[current];
+    updateVisualization(q.a, q.b);
+  }
 });
 
-/* -------------------------
+/* ===================================
    KVÍZ
-------------------------- */
+=================================== */
 
 let questions = [];
 let current = 0;
@@ -586,7 +664,6 @@ function shuffle(array) {
 }
 
 function makeQuestions() {
-  // A 2-es és 3-as szorzótábla összes feladata
   const all = [];
 
   for (const multiplier of [2, 3]) {
@@ -599,14 +676,12 @@ function makeQuestions() {
     }
   }
 
-  // Véletlenszerűen kiválasztunk 10 különböző feladatot
   return shuffle(all).slice(0, 10);
 }
 
 function makeAnswers(correct) {
   const choices = new Set([correct]);
 
-  // Három különböző válaszlehetőség
   while (choices.size < 3) {
     const offset = Math.floor(Math.random() * 9) - 4;
     const candidate = correct + offset;
@@ -616,12 +691,12 @@ function makeAnswers(correct) {
     }
   }
 
-  // A helyes válasz is véletlenszerű pozícióba kerül
   return shuffle([...choices]);
 }
 
 function updateScoreboard() {
   document.getElementById("score").textContent = score;
+
   document.getElementById("stars").textContent =
     "★".repeat(score) + "☆".repeat(10 - score);
 }
@@ -647,7 +722,12 @@ function showQuestion() {
 
   questionEl.textContent = `${q.a} × ${q.b} = ?`;
 
-  // A 3D jelenet mindig az aktuális kérdést mutatja
+  const larger = Math.max(q.a, q.b);
+  const smaller = Math.min(q.a, q.b);
+
+  document.getElementById("groupHint").textContent =
+    `${larger} helyen ${smaller}-${smaller} állatka`;
+
   updateVisualization(q.a, q.b);
 
   const options = makeAnswers(q.answer);
@@ -665,7 +745,6 @@ function showQuestion() {
   });
 }
 
-
 function checkAnswer(selected, correct, selectedButton) {
   if (answered) return;
   answered = true;
@@ -679,12 +758,15 @@ function checkAnswer(selected, correct, selectedButton) {
   if (selected === correct) {
     score++;
     selectedButton.classList.add("correct");
+
     feedbackEl.textContent = "🎉 Hurrá! Nagyon ügyes vagy!";
     feedbackEl.style.color = "#268746";
   } else {
     selectedButton.classList.add("wrong");
+
     feedbackEl.textContent =
-      "Semmi baj! A következő feladatnál újra próbálkozhatsz! 💛";
+      "Semmi baj! Próbálkozz a következővel! 💛";
+
     feedbackEl.style.color = "#b34e4e";
   }
 
@@ -702,13 +784,13 @@ function showFinish() {
   let message = "";
 
   if (score === 10) {
-    message = "Tökéletes! Te vagy Nyusziország szorzóbajnoka! 🏆";
+    message = "Tökéletes! Te vagy az állatkert bajnoka! 🏆";
   } else if (score >= 7) {
-    message = "Nagyon ügyes voltál! Már majdnem szorzóbajnok vagy! 🌟";
+    message = "Nagyon ügyes voltál! 🌟";
   } else if (score >= 4) {
     message = "Szép munka! Egy kis gyakorlással még jobb leszel! 🥕";
   } else {
-    message = "Semmi baj! A gyakorlás teszi a mestert. Próbáld újra! 💕";
+    message = "Semmi baj! Próbáld újra, menni fog! 💕";
   }
 
   document.getElementById("finalMessage").textContent = message;
@@ -733,7 +815,7 @@ document.getElementById("restartButton").addEventListener("click", () => {
   showQuestion();
 });
 
-// Első játék indítása
+// Indítás
 questions = makeQuestions();
 updateScoreboard();
 showQuestion();
