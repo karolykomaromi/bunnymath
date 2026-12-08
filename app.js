@@ -105,7 +105,11 @@ function animal(type){
 }
 
 const animalTypes=['bunny','cat','fox','panda','bear','chick'];
+const hungarianNumbers=['egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkettő','tizenhárom','tizennégy','tizenöt','tizenhat','tizenhét','tizennyolc','tizenkilenc','húsz','huszonegy','huszonkettő','huszonhárom','huszonnégy','huszonöt','huszonhat','huszonhét','huszonnyolc','huszonkilenc','harminc'];
 let islands=[];
+let currentAnimals=[];
+let jumpingAnimals=[];
+let tipRunId=0;
 let tasks=[];
 let index=0;
 let score=0;
@@ -124,6 +128,10 @@ function shuffle(array){
 function clearWorld(){
  for(const o of islands) scene.remove(o);
  islands=[];
+ currentAnimals=[];
+ jumpingAnimals=[];
+ tipRunId++;
+ if('speechSynthesis' in window) speechSynthesis.cancel();
 }
 
 function makeIsland(x,z,count){
@@ -158,10 +166,12 @@ function makeIsland(x,z,count){
   const z=count===2?0:Math.sin(angle)*ring;
   const critter=animal(animalTypes[Math.floor(Math.random()*animalTypes.length)]);
   critter.position.set(x,.59,z);
+  critter.userData.baseY=.59;
   critter.rotation.y=Math.atan2(-critter.position.x,4-critter.position.z);
   const scale=count>=7?.83:count>=5?.9:1;
   critter.scale.setScalar(scale);
   group.add(critter);
+  currentAnimals.push(critter);
  }
  return group;
 }
@@ -248,7 +258,56 @@ function resize(){
 
 function animate(){
  requestAnimationFrame(animate);
+ const now=performance.now();
+ jumpingAnimals=jumpingAnimals.filter(({animal,start,duration})=>{
+  const progress=(now-start)/duration;
+  if(progress>=1){
+   animal.position.y=animal.userData.baseY;
+   return false;
+  }
+  animal.position.y=animal.userData.baseY+Math.sin(progress*Math.PI)*.8;
+  return true;
+ });
  renderer.render(scene,camera);
+}
+
+function jumpAnimal(animal){
+ animal.userData.baseY??=animal.position.y;
+ jumpingAnimals.push({animal,start:performance.now(),duration:520});
+}
+
+function playCountingTip(){
+ const runId=++tipRunId;
+ if('speechSynthesis' in window) speechSynthesis.cancel();
+ document.querySelector('#feedback').textContent=allowSound
+  ?'Számoljunk együtt! Figyeld, ahogy az állatok ugranak!'
+  :'Figyeld, ahogy az állatok sorban ugranak!';
+
+ let position=0;
+ const countNext=()=>{
+  if(runId!==tipRunId||position>=currentAnimals.length)return;
+  const animal=currentAnimals[position];
+  const word=hungarianNumbers[position]??String(position+1);
+  position++;
+  if(allowSound&&'speechSynthesis' in window){
+   const utterance=new SpeechSynthesisUtterance(word);
+   utterance.lang='hu-HU';
+   utterance.rate=.85;
+   const voices=speechSynthesis.getVoices();
+   utterance.voice=voices.find(voice=>voice.lang.toLowerCase().startsWith('hu'))??null;
+   utterance.onstart=()=>jumpAnimal(animal);
+   utterance.onend=countNext;
+   utterance.onerror=()=>{
+    jumpAnimal(animal);
+    window.setTimeout(countNext,650);
+   };
+   speechSynthesis.speak(utterance);
+  }else{
+   jumpAnimal(animal);
+   window.setTimeout(countNext,650);
+  }
+ };
+ countNext();
 }
 
 function loadTask(){
@@ -302,13 +361,12 @@ function finish(){
  document.querySelector('#overlay').style.display='flex';
 }
 
-document.querySelector('#tip').onclick=()=>{
- document.querySelector('#feedback').textContent='Tipp: haladj szigetről szigetre, és számold meg az állatokat!';
-};
+document.querySelector('#tip').onclick=playCountingTip;
 
 document.querySelector('#sound').onclick=()=>{
  allowSound=!allowSound;
  document.querySelector('#sound').textContent=allowSound?'🔊':'🔇';
+ if(!allowSound&&'speechSynthesis' in window) speechSynthesis.cancel();
 };
 
 document.querySelector('#settings').onclick=()=>{
