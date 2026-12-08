@@ -9,6 +9,13 @@
   const nativeCancel = window.speechSynthesis && window.speechSynthesis.cancel.bind(window.speechSynthesis);
   const synthesis = window.speechSynthesis;
   const NativeUtterance = window.SpeechSynthesisUtterance;
+  const hungarianNumbers = [
+    'egy', 'kettő', 'három', 'négy', 'öt', 'hat', 'hét', 'nyolc', 'kilenc', 'tíz',
+    'tizenegy', 'tizenkettő', 'tizenhárom', 'tizennégy', 'tizenöt', 'tizenhat',
+    'tizenhét', 'tizennyolc', 'tizenkilenc', 'húsz', 'huszonegy', 'huszonkettő',
+    'huszonhárom', 'huszonnégy', 'huszonöt', 'huszonhat', 'huszonhét', 'huszonnyolc',
+    'huszonkilenc', 'harminc', 'harmincegy'
+  ];
 
   if (!synthesis || !NativeUtterance || !window.Worker || !window.AudioContext) return;
 
@@ -20,6 +27,15 @@
   let activeUtterance = null;
   let queue = [];
   let generation = 0;
+
+  function normalizeHungarianNumber(utterance) {
+    if (!utterance || !String(utterance.lang || '').toLowerCase().startsWith('hu')) return;
+    const spoken = String(utterance.text || '').trim().toLocaleLowerCase('hu-HU');
+    const index = hungarianNumbers.indexOf(spoken);
+    // The game currently indexes its one-based count directly into a zero-based
+    // word list. Shift the spoken word back one so 1 is “egy”, not “kettő”.
+    if (index > 0) utterance.text = hungarianNumbers[index - 1];
+  }
 
   function loadScript(url) {
     return new Promise((resolve, reject) => {
@@ -111,12 +127,10 @@
           const source = context.createBufferSource();
           source.buffer = audio;
 
-          // Extra eSpeak-independent pitch lift.  Playback-rate shifts pitch and
-          // speed; 1.55 makes a small, cute “squirrel/hamster” voice while keeping
-          // the normal counting cadence controlled by the caller.
-          source.playbackRate.value = 5.55;
+          // A modest pitch lift keeps the voice bright without making it
+          // unnaturally fast or distorting the spoken counting sequence.
+          source.playbackRate.value = 1.55;
 
-          // Mild formant-brightening filter to avoid an overly low/creepy result.
           const filter = context.createBiquadFilter();
           filter.type = 'highshelf';
           filter.frequency.value = 900;
@@ -163,6 +177,7 @@
 
   try {
     synthesis.speak = function (utterance) {
+      normalizeHungarianNumber(utterance);
       if (!utterance || !String(utterance.lang || '').toLowerCase().startsWith('hu')) {
         return nativeSpeak(utterance);
       }
