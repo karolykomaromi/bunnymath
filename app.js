@@ -57,7 +57,8 @@ function animal(type){
   for(const x of [-.25,.25]){
    sphere(group,body,x,1.3,0,.16,.17,.12);
    sphere(group,mats.pink,x,1.3,.105,.09,.1,.035);
-   sphere(group,mats.belly,x*.55,.91,.32,.11,.09,.055);
+   // Bring the pale cheek pouches together so they read as one joined pair.
+   sphere(group,mats.belly,x*.4,.91,.32,.11,.09,.055);
   }
  }else{
   sphere(group,body,0,.52,0,.42,.48,.34);
@@ -83,14 +84,16 @@ function animal(type){
   if(type==='chick') sphere(group,mats.orange,0,.95,.37,.11,.07,.07);
  }
 
+ // Keep the eye shape and highlights consistent across all of the critters.
  for(const x of [-.14,.14]){
   sphere(group,type==='panda'?mats.dark:mats.eye,x,1.13,.30,.055,.07,.035);
   sphere(group,mats.white,x-.015,1.16,.33,.018,.02,.012);
  }
- if(type!=='hamster'){
-  sphere(group,type==='fox'?mats.belly:mats.brown,0,.98,.34,.11,.09,.08);
-  sphere(group,mats.dark,0,.98,.405,.045,.04,.025);
- }
+ // Give the hamster the same two-part nose as the bear, with a light muzzle
+ // that blends into its cheek pouches.
+ const muzzleMaterial=type==='hamster'?mats.belly:type==='fox'?mats.belly:mats.brown;
+ sphere(group,muzzleMaterial,0,.98,.34,.11,.09,.08);
+ sphere(group,mats.dark,0,.98,.405,.045,.04,.025);
  if(type==='chick'){
   for(const x of [-.18,.18]) sphere(group,mats.orange,x,.18,.05,.09,.13,.09);
  }else{
@@ -100,7 +103,7 @@ function animal(type){
 }
 
 const animalTypes=['bunny','cat','fox','panda','bear','chick','hamster'];
-const hungarianNumbers=['egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkettő','tizenhárom','tizennégy','tizenöt','tizenhat','tizenhét','tizennyolc','tizenkilenc','húsz','huszonegy','huszonkettő','huszonhárom','huszonnégy','huszonöt','huszonhat','huszonhét','huszonnyolc','huszonkilenc','harminc'];
+const hungarianNumbers=['egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkettő','tizenhárom','tizennégy','tizenöt','tizenhat','tizenhét','tizennyolc','tizenkilenc','húsz'];
 let islands=[];
 let currentAnimals=[];
 let jumpingAnimals=[];
