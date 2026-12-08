@@ -1,5 +1,4 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createAnimal} from './animals/index.js';
 
 const canvas=document.querySelector('#scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -45,8 +44,63 @@ function sphere(parent,material,x,y,z,sx,sy=sx,sz=sx){
  return mesh;
 }
 
+function animal(type){
+ const group=new THREE.Group();
+ const body=type==='panda'||type==='bunny'?mats.white:
+  type==='fox'?mats.orange:type==='chick'?mats.yellow:
+  type==='cat'?mats.gray:type==='hamster'?mats.tan:mats.brown;
+
+ if(type==='hamster'){
+  sphere(group,body,0,.52,0,.47,.43,.38);
+  sphere(group,body,0,1.03,.02,.4,.36,.36);
+  sphere(group,mats.belly,0,.48,.31,.29,.27,.11);
+  for(const x of [-.25,.25]){
+   sphere(group,body,x,1.3,0,.16,.17,.12);
+   sphere(group,mats.pink,x,1.3,.105,.09,.1,.035);
+   sphere(group,mats.belly,x*.55,.91,.32,.11,.09,.055);
+  }
+ }else{
+  sphere(group,body,0,.52,0,.42,.48,.34);
+  sphere(group,body,0,1.08,0,.39,.39,.34);
+  sphere(group,mats.belly,0,.48,.285,.25,.31,.09);
+  if(type==='bunny'){
+   for(const x of [-.19,.19]){
+    sphere(group,body,x,1.67,0,.12,.42,.12);
+    sphere(group,mats.pink,x,1.68,.105,.065,.30,.035);
+   }
+  }
+  if(type==='bear') for(const x of [-.29,.29]) sphere(group,body,x,1.37,0,.17,.17,.14);
+  if(type==='cat'||type==='fox'){
+   for(const x of [-.25,.25]){
+    const ear=new THREE.Mesh(new THREE.ConeGeometry(.17,.38,4),body);
+    ear.position.set(x,1.45,0);
+    ear.rotation.z=x<0?.18:-.18;
+    ear.castShadow=true;
+    group.add(ear);
+   }
+  }
+  if(type==='panda') for(const x of [-.29,.29]) sphere(group,mats.dark,x,1.35,0,.16,.17,.13);
+  if(type==='chick') sphere(group,mats.orange,0,.95,.37,.11,.07,.07);
+ }
+
+ for(const x of [-.14,.14]){
+  sphere(group,type==='panda'?mats.dark:mats.eye,x,1.13,.30,.055,.07,.035);
+  sphere(group,mats.white,x-.015,1.16,.33,.018,.02,.012);
+ }
+ if(type!=='hamster'){
+  sphere(group,type==='fox'?mats.belly:mats.brown,0,.98,.34,.11,.09,.08);
+  sphere(group,mats.dark,0,.98,.405,.045,.04,.025);
+ }
+ if(type==='chick'){
+  for(const x of [-.18,.18]) sphere(group,mats.orange,x,.18,.05,.09,.13,.09);
+ }else{
+  for(const x of [-.2,.2]) sphere(group,mats.dark,x,.15,.02,.13,.16,.15);
+ }
+ return group;
+}
+
 const animalTypes=['bunny','cat','fox','panda','bear','chick','hamster'];
-const hungarianNumbers=['nulla','egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkettő','tizenhárom','tizennégy','tizenöt','tizenhat','tizenhét','tizennyolc','tizenkilenc','húsz','huszonegy','huszonkettő','huszonhárom','huszonnégy','huszonöt','huszonhat','huszonhét','huszonnyolc','huszonkilenc','harminc'];
+const hungarianNumbers=['egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkettő','tizenhárom','tizennégy','tizenöt','tizenhat','tizenhét','tizennyolc','tizenkilenc','húsz','huszonegy','huszonkettő','huszonhárom','huszonnégy','huszonöt','huszonhat','huszonhét','huszonnyolc','huszonkilenc','harminc'];
 let islands=[];
 let currentAnimals=[];
 let jumpingAnimals=[];
@@ -58,6 +112,7 @@ let incorrectGuesses=0;
 let answered=false;
 let allowSound=false;
 let lastCountedAnimal=null;
+const stepResults=Array(10).fill(null);
 
 const labelCanvas=document.createElement('canvas');
 labelCanvas.width=256;
@@ -136,9 +191,7 @@ function makeIsland(x,z,count){
   const angle=(j/count)*Math.PI*2+Math.PI/2;
   const x=count===2?(j===0?-ring:ring):Math.cos(angle)*ring;
   const z=count===2?0:Math.sin(angle)*ring;
-  const critter=createAnimal(THREE,mats,animalTypes[Math.floor(Math.random()*animalTypes.length)]);
-  // The model's paws reach slightly below its origin. Raise the origin a little
-  // above the island top so the feet rest visibly on the grass instead of clipping.
+  const critter=animal(animalTypes[Math.floor(Math.random()*animalTypes.length)]);
   critter.position.set(x,.63,z);
   critter.userData.baseY=.63;
   critter.userData.baseRotationX=critter.rotation.x;
@@ -199,8 +252,11 @@ function optionsFor(answer){
 
 function updateDots(){
  document.querySelector('#progressText').textContent=`KÉRDÉS ${Math.min(index+1,10)} / 10`;
- document.querySelector('#dots').innerHTML=Array.from({length:10},(_,i)=>
-  `<span class="dot ${i<index?'done':i===index?'current':''}"></span>`).join('');
+ document.querySelector('#dots').innerHTML=Array.from({length:10},(_,i)=>{
+  const result=stepResults[i];
+  const state=i<index?(result?'done':'incorrect'):i===index?'current':'';
+  return `<span class="dot ${state}"></span>`;
+ }).join('');
 }
 
 function resize(){
@@ -219,13 +275,11 @@ function animate(){
   if(now<start)return true;
   const progress=Math.min((now-start)/duration,1);
   if(kind==='faint'){
-   const flopProgress=Math.min(progress/.5,1);
-   const settle=flopProgress*flopProgress*(3-2*flopProgress);
-   const flopAngle=tilt*settle;
-   // Rotation swings the model below its ground-level pivot. Lift by the
-   // rotated body's horizontal radius while it flops so it never intersects the island.
-   const groundClearance=Math.abs(Math.sin(flopAngle))*.5;
-   animal.position.y=animal.userData.baseY+groundClearance;
+   const settle=(progress/.5)*Math.min(progress/.5,1);
+   const safeProgress=Math.min(progress/.5,1);
+   const eased=safeProgress*safeProgress*(3-2*safeProgress);
+   const flopAngle=tilt*eased;
+   animal.position.y=animal.userData.baseY+Math.abs(Math.sin(flopAngle))*.5;
    animal.rotation.z=animal.userData.baseRotationZ+flopAngle;
    if(progress>=1){
     animal.position.y=animal.userData.baseY+Math.abs(Math.sin(tilt))*.5;
@@ -286,19 +340,7 @@ function jumpAnimal(animal,count){
  animal.userData.baseRotationX??=animal.rotation.x;
  animal.userData.baseRotationZ??=animal.rotation.z;
  showCountLabel(animal,count);
- jumpingAnimals.push({animal,start:performance.now(),duration:300,kind:'joy',amplitude:.8,tilt:0,drop:0});
-}
-
-function speakCorrectAnswer(answer){
- if(!allowSound||!('speechSynthesis' in window))return;
- speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(hungarianNumbers[answer]??String(answer));
- utterance.lang='hu-HU';
- utterance.rate=1.05;
- utterance.pitch=1.05;
- const voice=speechSynthesis.getVoices().find(item=>item.lang.toLowerCase().startsWith('hu'));
- if(voice) utterance.voice=voice;
- speechSynthesis.speak(utterance);
+ jumpingAnimals.push({animal,start:performance.now(),duration:300,kind:'count',amplitude:.8,tilt:0,drop:0});
 }
 
 function playCountingTip(){
@@ -364,6 +406,8 @@ function loadTask(){
 function choose(value,answer){
  if(answered)return;
  answered=true;
+ stepResults[index]=value===answer;
+ updateDots();
  document.querySelectorAll('.answer').forEach(button=>{
   button.disabled=true;
   if(Number(button.textContent)===answer){
@@ -387,7 +431,15 @@ function choose(value,answer){
   document.querySelector('#feedback').textContent=`Nem egészen — a helyes válasz: ${answer}.`;
   document.querySelector('#yayText').textContent='PRÓBÁLD ÚJRA!';
   reactToAnswer('faint');
-  speakCorrectAnswer(answer);
+  if(allowSound&&'speechSynthesis' in window){
+   speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(hungarianNumbers[answer]??String(answer));
+   utterance.lang='hu-HU';
+   utterance.rate=1.05;
+   const voice=speechSynthesis.getVoices().find(item=>item.lang.toLowerCase().startsWith('hu'));
+   if(voice) utterance.voice=voice;
+   speechSynthesis.speak(utterance);
+  }
   setTimeout(next,4100);
  }
 }
@@ -429,6 +481,7 @@ document.querySelector('#modalButton').onclick=()=>{
   index=0;
   score=0;
   incorrectGuesses=0;
+  stepResults.fill(null);
   document.querySelector('#score').textContent=score;
   tasks=makeTasks();
   loadTask();
