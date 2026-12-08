@@ -137,8 +137,10 @@ function makeIsland(x,z,count){
   const x=count===2?(j===0?-ring:ring):Math.cos(angle)*ring;
   const z=count===2?0:Math.sin(angle)*ring;
   const critter=createAnimal(THREE,mats,animalTypes[Math.floor(Math.random()*animalTypes.length)]);
-  critter.position.set(x,.59,z);
-  critter.userData.baseY=.59;
+  // The model's paws reach slightly below its origin. Raise the origin a little
+  // above the island top so the feet rest visibly on the grass instead of clipping.
+  critter.position.set(x,.63,z);
+  critter.userData.baseY=.63;
   critter.userData.baseRotationX=critter.rotation.x;
   critter.userData.baseRotationZ=critter.rotation.z;
   critter.rotation.y=Math.atan2(-critter.position.x,4-critter.position.z);
@@ -219,11 +221,14 @@ function animate(){
   if(kind==='faint'){
    const flopProgress=Math.min(progress/.5,1);
    const settle=flopProgress*flopProgress*(3-2*flopProgress);
-   animal.position.y=animal.userData.baseY-drop*settle;
-   animal.rotation.z=animal.userData.baseRotationZ+tilt*settle;
+   const flopAngle=tilt*settle;
+   // Rotation swings the model below its ground-level pivot. Lift by the
+   // rotated body's horizontal radius while it flops so it never intersects the island.
+   const groundClearance=Math.abs(Math.sin(flopAngle))*.5;
+   animal.position.y=animal.userData.baseY+groundClearance;
+   animal.rotation.z=animal.userData.baseRotationZ+flopAngle;
    if(progress>=1){
-    // Stay flopped for the rest of the reaction; some critters vanish in a puff.
-    animal.position.y=animal.userData.baseY-drop;
+    animal.position.y=animal.userData.baseY+Math.abs(Math.sin(tilt))*.5;
     animal.rotation.z=animal.userData.baseRotationZ+tilt;
     if(disappear) animal.visible=false;
     if(animal===lastCountedAnimal) labelSprite.visible=false;
@@ -255,7 +260,6 @@ function animate(){
 }
 
 function reactToAnswer(kind){
- // Everyone reacts, with individually randomized start times and motion.
  const shuffled=shuffle(currentAnimals);
  const now=performance.now();
  shuffled.forEach((critter,position)=>{
@@ -377,7 +381,6 @@ function choose(value,answer){
   document.querySelector('#feedback').textContent='Ügyes vagy! ⭐';
   document.querySelector('#yayText').textContent='ÜGYES VAGY!';
   reactToAnswer('joy');
-  // Hold this scene until the randomized cheering has had time to finish.
   setTimeout(next,4100);
  }else{
   incorrectGuesses++;
@@ -385,7 +388,6 @@ function choose(value,answer){
   document.querySelector('#yayText').textContent='PRÓBÁLD ÚJRA!';
   reactToAnswer('faint');
   speakCorrectAnswer(answer);
-  // Let every critter finish fainting before replacing the scene.
   setTimeout(next,4100);
  }
 }
