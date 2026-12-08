@@ -447,6 +447,24 @@ function animal(type){
 const animalTypes=['bunny','cat','fox','panda','bear','chick'];
 let islands=[];
 
+// Játékállapot – ezek hiányoztak a feltöltött fájlból,
+// ezért a JavaScript már induláskor hibával leállt.
+let tasks=[];
+let index=0;
+let score=0;
+let answered=false;
+let allowSound=true;
+
+function shuffle(array){
+ const result=[...array];
+ for(let i=result.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [result[i],result[j]]=[result[j],result[i]];
+ }
+ return result;
+}
+
+
 function clearWorld(){
  for(const o of islands)scene.remove(o);
  islands=[];
@@ -584,7 +602,7 @@ function renderGroups(a,b){
 
  camera.position.set(
   0,
-  distance*.30,
+  distance*.75,
   distance
  );
 
@@ -662,6 +680,13 @@ function resize(){
  camera.updateProjectionMatrix();
 } 
 
+// A 3D jelenet folyamatos kirajzolása.
+// Enélkül a jelenet felépül, de a vászon üres marad.
+function animate(){
+ requestAnimationFrame(animate);
+ renderer.render(scene,camera);
+}
+
 function loadTask(){
  if(index>=10){
   finish();
@@ -677,7 +702,7 @@ function loadTask(){
   `${t.a} × ${t.b} = ?`;
 
  document.querySelector('#hint').textContent=
-  `${t.a} helyen ${t.b}-${t.b} állatka`;
+  'Számold meg az állatkákat!';
 
  document.querySelector('#feedback').textContent=
   'Kattints a helyes válaszra!';
@@ -774,6 +799,7 @@ document.querySelector('#modalButton').onclick=()=>{
 tasks=makeTasks();
 
 resize();
+animate();
 
 addEventListener('resize',()=>{
  resize();
