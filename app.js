@@ -213,24 +213,41 @@ function resize(){
 function animate(){
  requestAnimationFrame(animate);
  const now=performance.now();
- jumpingAnimals=jumpingAnimals.filter(({animal,start,duration,kind,amplitude,tilt,drop})=>{
-  // Leave each animal still until its own randomized start time.
+ jumpingAnimals=jumpingAnimals.filter(({animal,start,duration,kind,amplitude,tilt,drop,cycles,disappear})=>{
   if(now<start)return true;
   const progress=Math.min((now-start)/duration,1);
-  const wave=Math.sin(progress*Math.PI);
   if(kind==='faint'){
-   animal.position.y=animal.userData.baseY-drop*wave;
-   animal.rotation.z=animal.userData.baseRotationZ+tilt*wave;
+   const flopProgress=Math.min(progress/.5,1);
+   const settle=flopProgress*flopProgress*(3-2*flopProgress);
+   animal.position.y=animal.userData.baseY-drop*settle;
+   animal.rotation.z=animal.userData.baseRotationZ+tilt*settle;
+   if(progress>=1){
+    // Stay flopped for the rest of the reaction; some critters vanish in a puff.
+    animal.position.y=animal.userData.baseY-drop;
+    animal.rotation.z=animal.userData.baseRotationZ+tilt;
+    if(disappear) animal.visible=false;
+    if(animal===lastCountedAnimal) labelSprite.visible=false;
+    return false;
+   }
+  }else if(kind==='cheer'){
+   const phase=progress*cycles*Math.PI*2+animal.userData.cheerPhase;
+   const bounce=Math.max(0,Math.sin(phase));
+   animal.position.y=animal.userData.baseY+bounce*amplitude;
+   animal.rotation.z=animal.userData.baseRotationZ+Math.sin(phase*.5)*tilt;
+   if(progress>=1){
+    animal.position.y=animal.userData.baseY;
+    animal.rotation.x=animal.userData.baseRotationX;
+    animal.rotation.z=animal.userData.baseRotationZ;
+    return false;
+   }
   }else{
-   animal.position.y=animal.userData.baseY+amplitude*wave;
-   animal.rotation.z=animal.userData.baseRotationZ+tilt*wave;
-  }
-  if(progress>=1){
-   animal.position.y=animal.userData.baseY;
-   animal.rotation.x=animal.userData.baseRotationX;
-   animal.rotation.z=animal.userData.baseRotationZ;
-   if(animal===lastCountedAnimal) labelSprite.visible=false;
-   return false;
+   const wave=Math.sin(progress*Math.PI);
+   animal.position.y=animal.userData.baseY+wave*amplitude;
+   if(progress>=1){
+    animal.position.y=animal.userData.baseY;
+    if(animal===lastCountedAnimal) labelSprite.visible=false;
+    return false;
+   }
   }
   return true;
  });
@@ -238,20 +255,23 @@ function animate(){
 }
 
 function reactToAnswer(kind){
- // Every critter reacts, but each gets its own delay, duration, motion size,
- // and (for fainting) a randomly chosen flop direction.
+ // Everyone reacts, with individually randomized start times and motion.
  const shuffled=shuffle(currentAnimals);
  const now=performance.now();
  shuffled.forEach((critter,position)=>{
   jumpingAnimals=jumpingAnimals.filter(item=>item.animal!==critter);
+  critter.visible=true;
+  critter.userData.cheerPhase=Math.random()*Math.PI*2;
   const direction=Math.random()<.5?-1:1;
   jumpingAnimals.push({
    animal:critter,
-   start:now+position*35+Math.random()*360,
-   duration:kind==='joy'?520+Math.random()*420:620+Math.random()*500,
-   kind,
+   start:now+position*25+Math.random()*300,
+   duration:kind==='joy'?3400+Math.random()*400:3000+Math.random()*450,
+   kind:kind==='joy'?'cheer':'faint',
    amplitude:.35+Math.random()*.75,
-   drop:.12+Math.random()*.25,
+   cycles:3+Math.floor(Math.random()*3),
+   drop:.2+Math.random()*.22,
+   disappear:Math.random()<.28,
    tilt:direction*(kind==='faint'?1.0+Math.random()*.65:.08+Math.random()*.2)
   });
  });
@@ -357,14 +377,16 @@ function choose(value,answer){
   document.querySelector('#feedback').textContent='Ügyes vagy! ⭐';
   document.querySelector('#yayText').textContent='ÜGYES VAGY!';
   reactToAnswer('joy');
-  setTimeout(next,1000);
+  // Hold this scene until the randomized cheering has had time to finish.
+  setTimeout(next,4100);
  }else{
   incorrectGuesses++;
   document.querySelector('#feedback').textContent=`Nem egészen — a helyes válasz: ${answer}.`;
   document.querySelector('#yayText').textContent='PRÓBÁLD ÚJRA!';
   reactToAnswer('faint');
   speakCorrectAnswer(answer);
-  setTimeout(next,1900);
+  // Let every critter finish fainting before replacing the scene.
+  setTimeout(next,4100);
  }
 }
 
