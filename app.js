@@ -139,6 +139,7 @@ function makeIsland(x,z,count){
   const critter=createAnimal(THREE,mats,animalTypes[Math.floor(Math.random()*animalTypes.length)]);
   critter.position.set(x,.59,z);
   critter.userData.baseY=.59;
+  critter.userData.baseRotationX=critter.rotation.x;
   critter.userData.baseRotationZ=critter.rotation.z;
   critter.rotation.y=Math.atan2(-critter.position.x,4-critter.position.z);
   critter.scale.setScalar(count>=7?.83:count>=5?.9:1);
@@ -212,17 +213,21 @@ function resize(){
 function animate(){
  requestAnimationFrame(animate);
  const now=performance.now();
- jumpingAnimals=jumpingAnimals.filter(({animal,start,duration,kind,amplitude,tilt})=>{
+ jumpingAnimals=jumpingAnimals.filter(({animal,start,duration,kind,amplitude,tilt,drop})=>{
+  // Leave each animal still until its own randomized start time.
+  if(now<start)return true;
   const progress=Math.min((now-start)/duration,1);
   const wave=Math.sin(progress*Math.PI);
   if(kind==='faint'){
-   animal.position.y=animal.userData.baseY-.2*wave;
+   animal.position.y=animal.userData.baseY-drop*wave;
    animal.rotation.z=animal.userData.baseRotationZ+tilt*wave;
   }else{
    animal.position.y=animal.userData.baseY+amplitude*wave;
+   animal.rotation.z=animal.userData.baseRotationZ+tilt*wave;
   }
   if(progress>=1){
    animal.position.y=animal.userData.baseY;
+   animal.rotation.x=animal.userData.baseRotationX;
    animal.rotation.z=animal.userData.baseRotationZ;
    if(animal===lastCountedAnimal) labelSprite.visible=false;
    return false;
@@ -233,23 +238,31 @@ function animate(){
 }
 
 function reactToAnswer(kind){
+ // Every critter reacts, but each gets its own delay, duration, motion size,
+ // and (for fainting) a randomly chosen flop direction.
  const shuffled=shuffle(currentAnimals);
- const reactionCount=Math.max(1,Math.ceil(shuffled.length*(.3+Math.random()*.35)));
  const now=performance.now();
- for(const critter of shuffled.slice(0,reactionCount)){
+ shuffled.forEach((critter,position)=>{
   jumpingAnimals=jumpingAnimals.filter(item=>item.animal!==critter);
+  const direction=Math.random()<.5?-1:1;
   jumpingAnimals.push({
-   animal:critter,start:now+Math.random()*180,duration:kind==='joy'?620:760,
-   kind,amplitude:.45+Math.random()*.45,tilt:(Math.random()<.5?-1:1)*(1.1+Math.random()*.45)
+   animal:critter,
+   start:now+position*35+Math.random()*360,
+   duration:kind==='joy'?520+Math.random()*420:620+Math.random()*500,
+   kind,
+   amplitude:.35+Math.random()*.75,
+   drop:.12+Math.random()*.25,
+   tilt:direction*(kind==='faint'?1.0+Math.random()*.65:.08+Math.random()*.2)
   });
- }
+ });
 }
 
 function jumpAnimal(animal,count){
  animal.userData.baseY??=animal.position.y;
+ animal.userData.baseRotationX??=animal.rotation.x;
  animal.userData.baseRotationZ??=animal.rotation.z;
  showCountLabel(animal,count);
- jumpingAnimals.push({animal,start:performance.now(),duration:300,kind:'joy',amplitude:.8,tilt:0});
+ jumpingAnimals.push({animal,start:performance.now(),duration:300,kind:'joy',amplitude:.8,tilt:0,drop:0});
 }
 
 function speakCorrectAnswer(answer){
