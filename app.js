@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {createAnimal} from './animals/index.js';
 
 const canvas=document.querySelector('#scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -44,66 +45,8 @@ function sphere(parent,material,x,y,z,sx,sy=sx,sz=sx){
  return mesh;
 }
 
-function animal(type){
- const group=new THREE.Group();
- const body=type==='panda'||type==='bunny'?mats.white:
-  type==='fox'?mats.orange:type==='chick'?mats.yellow:
-  type==='cat'?mats.gray:type==='hamster'?mats.tan:mats.brown;
-
- if(type==='hamster'){
-  sphere(group,body,0,.52,0,.47,.43,.38);
-  sphere(group,body,0,1.03,.02,.4,.36,.36);
-  sphere(group,mats.belly,0,.48,.31,.29,.27,.11);
-  for(const x of [-.25,.25]){
-   sphere(group,body,x,1.3,0,.16,.17,.12);
-   sphere(group,mats.pink,x,1.3,.105,.09,.1,.035);
-   // Bring the pale cheek pouches together so they read as one joined pair.
-   sphere(group,mats.belly,x*.4,.91,.32,.11,.09,.055);
-  }
- }else{
-  sphere(group,body,0,.52,0,.42,.48,.34);
-  sphere(group,body,0,1.08,0,.39,.39,.34);
-  sphere(group,mats.belly,0,.48,.285,.25,.31,.09);
-  if(type==='bunny'){
-   for(const x of [-.19,.19]){
-    sphere(group,body,x,1.67,0,.12,.42,.12);
-    sphere(group,mats.pink,x,1.68,.105,.065,.30,.035);
-   }
-  }
-  if(type==='bear') for(const x of [-.29,.29]) sphere(group,body,x,1.37,0,.17,.17,.14);
-  if(type==='cat'||type==='fox'){
-   for(const x of [-.25,.25]){
-    const ear=new THREE.Mesh(new THREE.ConeGeometry(.17,.38,4),body);
-    ear.position.set(x,1.45,0);
-    ear.rotation.z=x<0?.18:-.18;
-    ear.castShadow=true;
-    group.add(ear);
-   }
-  }
-  if(type==='panda') for(const x of [-.29,.29]) sphere(group,mats.dark,x,1.35,0,.16,.17,.13);
-  if(type==='chick') sphere(group,mats.orange,0,.95,.37,.11,.07,.07);
- }
-
- // Keep the eye shape and highlights consistent across all of the critters.
- for(const x of [-.14,.14]){
-  sphere(group,type==='panda'?mats.dark:mats.eye,x,1.13,.30,.055,.07,.035);
-  sphere(group,mats.white,x-.015,1.16,.33,.018,.02,.012);
- }
- // Give the hamster the same two-part nose as the bear, with a light muzzle
- // that blends into its cheek pouches.
- const muzzleMaterial=type==='hamster'?mats.belly:type==='fox'?mats.belly:mats.brown;
- sphere(group,muzzleMaterial,0,.98,.34,.11,.09,.08);
- sphere(group,mats.dark,0,.98,.405,.045,.04,.025);
- if(type==='chick'){
-  for(const x of [-.18,.18]) sphere(group,mats.orange,x,.18,.05,.09,.13,.09);
- }else{
-  for(const x of [-.2,.2]) sphere(group,mats.dark,x,.15,.02,.13,.16,.15);
- }
- return group;
-}
-
 const animalTypes=['bunny','cat','fox','panda','bear','chick','hamster'];
-const hungarianNumbers=['egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkettő','tizenhárom','tizennégy','tizenöt','tizenhat','tizenhét','tizennyolc','tizenkilenc','húsz'];
+const hungarianNumbers=['nulla','egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkettő','tizenhárom','tizennégy','tizenöt','tizenhat','tizenhét','tizennyolc','tizenkilenc','húsz','huszonegy','huszonkettő','huszonhárom','huszonnégy','huszonöt','huszonhat','huszonhét','huszonnyolc','huszonkilenc','harminc'];
 let islands=[];
 let currentAnimals=[];
 let jumpingAnimals=[];
@@ -111,6 +54,7 @@ let tipRunId=0;
 let tasks=[];
 let index=0;
 let score=0;
+let incorrectGuesses=0;
 let answered=false;
 let allowSound=false;
 let lastCountedAnimal=null;
@@ -192,9 +136,10 @@ function makeIsland(x,z,count){
   const angle=(j/count)*Math.PI*2+Math.PI/2;
   const x=count===2?(j===0?-ring:ring):Math.cos(angle)*ring;
   const z=count===2?0:Math.sin(angle)*ring;
-  const critter=animal(animalTypes[Math.floor(Math.random()*animalTypes.length)]);
+  const critter=createAnimal(THREE,mats,animalTypes[Math.floor(Math.random()*animalTypes.length)]);
   critter.position.set(x,.59,z);
   critter.userData.baseY=.59;
+  critter.userData.baseRotationZ=critter.rotation.z;
   critter.rotation.y=Math.atan2(-critter.position.x,4-critter.position.z);
   critter.scale.setScalar(count>=7?.83:count>=5?.9:1);
   group.add(critter);
@@ -267,23 +212,56 @@ function resize(){
 function animate(){
  requestAnimationFrame(animate);
  const now=performance.now();
- jumpingAnimals=jumpingAnimals.filter(({animal,start,duration})=>{
-  const progress=(now-start)/duration;
+ jumpingAnimals=jumpingAnimals.filter(({animal,start,duration,kind,amplitude,tilt})=>{
+  const progress=Math.min((now-start)/duration,1);
+  const wave=Math.sin(progress*Math.PI);
+  if(kind==='faint'){
+   animal.position.y=animal.userData.baseY-.2*wave;
+   animal.rotation.z=animal.userData.baseRotationZ+tilt*wave;
+  }else{
+   animal.position.y=animal.userData.baseY+amplitude*wave;
+  }
   if(progress>=1){
    animal.position.y=animal.userData.baseY;
+   animal.rotation.z=animal.userData.baseRotationZ;
    if(animal===lastCountedAnimal) labelSprite.visible=false;
    return false;
   }
-  animal.position.y=animal.userData.baseY+Math.sin(progress*Math.PI)*.8;
   return true;
  });
  renderer.render(scene,camera);
 }
 
+function reactToAnswer(kind){
+ const shuffled=shuffle(currentAnimals);
+ const reactionCount=Math.max(1,Math.ceil(shuffled.length*(.3+Math.random()*.35)));
+ const now=performance.now();
+ for(const critter of shuffled.slice(0,reactionCount)){
+  jumpingAnimals=jumpingAnimals.filter(item=>item.animal!==critter);
+  jumpingAnimals.push({
+   animal:critter,start:now+Math.random()*180,duration:kind==='joy'?620:760,
+   kind,amplitude:.45+Math.random()*.45,tilt:(Math.random()<.5?-1:1)*(1.1+Math.random()*.45)
+  });
+ }
+}
+
 function jumpAnimal(animal,count){
  animal.userData.baseY??=animal.position.y;
+ animal.userData.baseRotationZ??=animal.rotation.z;
  showCountLabel(animal,count);
- jumpingAnimals.push({animal,start:performance.now(),duration:300});
+ jumpingAnimals.push({animal,start:performance.now(),duration:300,kind:'joy',amplitude:.8,tilt:0});
+}
+
+function speakCorrectAnswer(answer){
+ if(!allowSound||!('speechSynthesis' in window))return;
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(hungarianNumbers[answer]??String(answer));
+ utterance.lang='hu-HU';
+ utterance.rate=1.05;
+ utterance.pitch=1.05;
+ const voice=speechSynthesis.getVoices().find(item=>item.lang.toLowerCase().startsWith('hu'));
+ if(voice) utterance.voice=voice;
+ speechSynthesis.speak(utterance);
 }
 
 function playCountingTip(){
@@ -300,7 +278,7 @@ function playCountingTip(){
   const count=position+1;
   const critter=currentAnimals[position++];
   if(allowSound&&'speechSynthesis' in window){
-   const utterance=new SpeechSynthesisUtterance(hungarianNumbers[count-1]??String(count));
+   const utterance=new SpeechSynthesisUtterance(hungarianNumbers[count]??String(count));
    utterance.lang='hu-HU';
    utterance.rate=1.12;
    utterance.pitch=1.05;
@@ -348,24 +326,39 @@ function loadTask(){
 
 function choose(value,answer){
  if(answered)return;
+ answered=true;
+ document.querySelectorAll('.answer').forEach(button=>{
+  button.disabled=true;
+  if(Number(button.textContent)===answer){
+   button.style.outline='5px solid #55a85b';
+   button.style.outlineOffset='2px';
+  }
+  if(Number(button.textContent)===value&&value!==answer){
+   button.style.opacity='.55';
+   button.style.filter='grayscale(.7)';
+  }
+ });
  if(value===answer){
-  answered=true;
   score+=10;
   document.querySelector('#score').textContent=score;
   document.querySelector('#feedback').textContent='Ügyes vagy! ⭐';
   document.querySelector('#yayText').textContent='ÜGYES VAGY!';
-  document.querySelectorAll('.answer').forEach(button=>button.disabled=true);
-  setTimeout(next,900);
+  reactToAnswer('joy');
+  setTimeout(next,1000);
  }else{
-  document.querySelector('#feedback').textContent='Majdnem! Próbáld újra, vagy lépj tovább!';
-  document.querySelector('#yayText').textContent='MENNI FOG!';
+  incorrectGuesses++;
+  document.querySelector('#feedback').textContent=`Nem egészen — a helyes válasz: ${answer}.`;
+  document.querySelector('#yayText').textContent='PRÓBÁLD ÚJRA!';
+  reactToAnswer('faint');
+  speakCorrectAnswer(answer);
+  setTimeout(next,1900);
  }
 }
 
 function next(){index++;loadTask();}
 function finish(){
  document.querySelector('#modalTitle').textContent='🎉 Fantasztikus munka!';
- document.querySelector('#modalText').textContent=`Végére értél mind a 10 feladatnak! Összegyűjtött pontok: ${score}`;
+ document.querySelector('#modalText').textContent=`Végére értél mind a 10 feladatnak! Pontok: ${score}. Hibás válaszok: ${incorrectGuesses}.`;
  document.querySelector('#modalButton').textContent='Új játék';
  document.querySelector('#overlay').style.display='flex';
 }
@@ -398,6 +391,7 @@ document.querySelector('#modalButton').onclick=()=>{
  if(index>=10){
   index=0;
   score=0;
+  incorrectGuesses=0;
   document.querySelector('#score').textContent=score;
   tasks=makeTasks();
   loadTask();
