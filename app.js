@@ -100,7 +100,7 @@ function animal(type){
 }
 
 const animalTypes=['bunny','cat','fox','panda','bear','chick','hamster'];
-const hungarianNumbers=['egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkettő','tizenhárom','tizennégy','tizenöt','tizenhat','tizenhét','tizennyolc','tizenkilenc','húsz','huszonegy','huszonkettő','huszonhárom','huszonnégy','huszonöt','huszonhat','huszonhét','huszonnyolc','huszonkilenc','harminc'];
+const hungarianNumbers=['egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkettő','tizenhárom','tizennégy','tizenöt','tizenhat','tizenhét','tizennyolc','tizenkilenc','húsz','huszonegy','huszonkettő','huszonhárom','huszonnégy','huszonöt','huszonhat','huszonhét','huszonnyolc','huszonkilenc','harminc','harmincegy'];
 let islands=[];
 let currentAnimals=[];
 let jumpingAnimals=[];
@@ -254,7 +254,7 @@ function updateDots(){
  document.querySelector('#progressText').textContent=`KÉRDÉS ${Math.min(index+1,10)} / 10`;
  document.querySelector('#dots').innerHTML=Array.from({length:10},(_,i)=>{
   const result=stepResults[i];
-  const state=i<index?(result?'done':'incorrect'):i===index?'current':'';
+  const state=result===null?(i===index?'current':''):result?'done':'incorrect';
   return `<span class="dot ${state}"></span>`;
  }).join('');
 }
@@ -271,11 +271,10 @@ function resize(){
 function animate(){
  requestAnimationFrame(animate);
  const now=performance.now();
- jumpingAnimals=jumpingAnimals.filter(({animal,start,duration,kind,amplitude,tilt,drop,cycles,disappear})=>{
+ jumpingAnimals=jumpingAnimals.filter(({animal,start,duration,kind,amplitude,tilt,cycles})=>{
   if(now<start)return true;
   const progress=Math.min((now-start)/duration,1);
   if(kind==='faint'){
-   const settle=(progress/.5)*Math.min(progress/.5,1);
    const safeProgress=Math.min(progress/.5,1);
    const eased=safeProgress*safeProgress*(3-2*safeProgress);
    const flopAngle=tilt*eased;
@@ -284,7 +283,6 @@ function animate(){
    if(progress>=1){
     animal.position.y=animal.userData.baseY+Math.abs(Math.sin(tilt))*.5;
     animal.rotation.z=animal.userData.baseRotationZ+tilt;
-    if(disappear) animal.visible=false;
     if(animal===lastCountedAnimal) labelSprite.visible=false;
     return false;
    }
@@ -323,13 +321,11 @@ function reactToAnswer(kind){
   const direction=Math.random()<.5?-1:1;
   jumpingAnimals.push({
    animal:critter,
-   start:now+position*25+Math.random()*300,
-   duration:kind==='joy'?3400+Math.random()*400:3000+Math.random()*450,
+   start:now+position*25+Math.random()*180,
+   duration:kind==='joy'?3400+Math.random()*400:1900+Math.random()*300,
    kind:kind==='joy'?'cheer':'faint',
    amplitude:.35+Math.random()*.75,
    cycles:3+Math.floor(Math.random()*3),
-   drop:.2+Math.random()*.22,
-   disappear:Math.random()<.28,
    tilt:direction*(kind==='faint'?1.0+Math.random()*.65:.08+Math.random()*.2)
   });
  });
@@ -340,7 +336,7 @@ function jumpAnimal(animal,count){
  animal.userData.baseRotationX??=animal.rotation.x;
  animal.userData.baseRotationZ??=animal.rotation.z;
  showCountLabel(animal,count);
- jumpingAnimals.push({animal,start:performance.now(),duration:300,kind:'count',amplitude:.8,tilt:0,drop:0});
+ jumpingAnimals.push({animal,start:performance.now(),duration:300,kind:'count',amplitude:.8,tilt:0});
 }
 
 function playCountingTip(){
