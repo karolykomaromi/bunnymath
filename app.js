@@ -51,13 +51,24 @@ function animal(type){
   type==='cat'?mats.gray:type==='hamster'?mats.tan:mats.brown;
 
  if(type==='hamster'){
+  // Round, compact hamster body and broad head.
   sphere(group,body,0,.52,0,.47,.43,.38);
   sphere(group,body,0,1.03,.02,.4,.36,.36);
   sphere(group,mats.belly,0,.48,.31,.29,.27,.11);
   for(const x of [-.25,.25]){
    sphere(group,body,x,1.3,0,.16,.17,.12);
    sphere(group,mats.pink,x,1.3,.105,.09,.1,.035);
-   sphere(group,mats.belly,x*.55,.91,.32,.11,.09,.055);
+  }
+  // Soft pale cheek pouches and a small bear-like muzzle/nose.
+  for(const x of [-.105,.105]) sphere(group,mats.belly,x,.91,.32,.13,.105,.07);
+  sphere(group,mats.belly,0,.98,.365,.105,.075,.065);
+  sphere(group,mats.brown,0,1.025,.421,.052,.04,.027);
+  sphere(group,mats.dark,0,1.025,.445,.025,.02,.015);
+  // Larger, warmer eyes sit on the surface instead of looking deeply set.
+  for(const x of [-.13,.13]){
+   sphere(group,mats.brown,x,1.11,.333,.073,.084,.045);
+   sphere(group,mats.eye,x,1.115,.369,.047,.058,.027);
+   sphere(group,mats.white,x-.014,1.137,.391,.019,.022,.012);
   }
  }else{
   sphere(group,body,0,.52,0,.42,.48,.34);
@@ -83,11 +94,11 @@ function animal(type){
   if(type==='chick') sphere(group,mats.orange,0,.95,.37,.11,.07,.07);
  }
 
- for(const x of [-.14,.14]){
-  sphere(group,type==='panda'?mats.dark:mats.eye,x,1.13,.30,.055,.07,.035);
-  sphere(group,mats.white,x-.015,1.16,.33,.018,.02,.012);
- }
  if(type!=='hamster'){
+  for(const x of [-.14,.14]){
+   sphere(group,type==='panda'?mats.dark:mats.eye,x,1.13,.30,.055,.07,.035);
+   sphere(group,mats.white,x-.015,1.16,.33,.018,.02,.012);
+  }
   sphere(group,type==='fox'?mats.belly:mats.brown,0,.98,.34,.11,.09,.08);
   sphere(group,mats.dark,0,.98,.405,.045,.04,.025);
  }
