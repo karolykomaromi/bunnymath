@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#bdeaff">
+  <title>Nyusziország – Szorzótábla-kaland</title>
+  <style>
+    :root {
+      --ink:#29445c; --muted:#678096; --sky:#dff5ff; --pink:#ffe5ef;
+      --yellow:#fff1bd; --green:#dff7e7; --purple:#eee5ff;
+      --card:#ffffffed; --shadow:0 12px 30px #44627b20;
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; color:var(--ink);
+      font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+      background:linear-gradient(180deg,#bcecff 0%,#e8f8ff 48%,#e8f8e9 100%);
+    }
+    button { font:inherit; cursor:pointer; border:0 }
+    .wrap { width:min(920px,100%); margin:auto; padding:20px 16px 42px }
+    header { text-align:center; padding:18px 10px 12px }
+    .eyebrow { display:inline-block; background:#fff8; border:1px solid #fff;
+      border-radius:99px; padding:7px 13px; font-size:.8rem; font-weight:800; letter-spacing:.04em }
+    h1 { margin:12px 0 4px; font-size:clamp(2rem,7vw,3.3rem); color:#28516c;
+      text-shadow:0 3px #fff }
+    header p { margin:0; color:#52758b; font-weight:600 }
+    .scene {
+      position:relative; overflow:hidden; min-height:155px; border-radius:28px;
+      background:linear-gradient(#c9efff 0 65%,#bce9b8 65%); box-shadow:var(--shadow);
+      display:flex; align-items:center; justify-content:center; margin:18px 0;
+    }
+    .cloud { position:absolute; font-size:2rem; opacity:.8; animation:float 5s ease-in-out infinite }
+    .cloud.one { top:15px; left:8% } .cloud.two { top:38px; right:10%; animation-delay:-2s }
+    .hill { position:absolute; bottom:-35px; width:65%; height:90px; border-radius:50%; background:#9fdb9a }
+    .hill.left { left:-12% } .hill.right { right:-12%; background:#a9e3a1 }
+    .scene-title { z-index:1; text-align:center; padding:12px }
+    .scene-title .house { font-size:3.3rem; filter:drop-shadow(0 5px 2px #4c775533) }
+    .scene-title strong { display:block; font-size:1.15rem }
+    @keyframes float { 50% { transform:translateY(-8px) } }
+    .panel { background:var(--card); border:1px solid #fff; border-radius:25px;
+      padding:clamp(16px,4vw,25px); box-shadow:var(--shadow); margin:15px 0 }
+    .topline { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap }
+    .pill { border-radius:99px; padding:7px 12px; background:var(--green); color:#267246;
+      font-size:.8rem; font-weight:900 }
+    .stars { font-weight:900; color:#b47b00 }
+    h2 { font-size:1.25rem; margin:0 0 13px }
+    .muted { color:var(--muted); font-size:.92rem }
+    .choices { display:flex; flex-wrap:wrap; gap:9px }
+    .choice, .step, .animal {
+      border:2px solid #e3edf3; border-radius:15px; padding:10px 15px;
+      background:#fff; color:var(--ink); font-weight:800; transition:.15s;
+    }
+    .choice.active { border-color:#69b9e8; background:#e6f7ff; box-shadow:0 3px 0 #b5e5fa }
+    .step { width:48px; height:45px; padding:0; font-size:1.2rem }
+    .step:disabled { opacity:.4; cursor:not-allowed }
+    .animal { font-size:1.35rem; padding:7px 11px }
+    .animal.active { border-color:#c49af4; background:#f3ebff }
+    .countrow { display:flex; align-items:center; justify-content:center; gap:20px; margin:14px 0 }
+    .count { font-size:2rem; font-weight:1000; min-width:125px; text-align:center }
+    .groups { display:grid; gap:10px; margin-top:14px }
+    .group {
+      display:grid; grid-template-columns:90px 1fr 52px; align-items:center; gap:10px;
+      padding:10px 12px; border-radius:17px; background:#f5faff;
+      border:1px solid #e4eff7; animation:pop .35s both;
+    }
+    @keyframes pop { from { opacity:0; transform:translateY(8px) scale(.97) } to {opacity:1;transform:none} }
+    .group-label { font-size:.72rem; color:#7890a3; font-weight:900; letter-spacing:.04em }
+    .bunnies { display:flex; align-items:center; justify-content:center; gap:clamp(3px,2vw,15px); min-height:47px }
+    .critter { font-size:clamp(1.6rem,5vw,2.4rem); display:inline-block;
+      filter:drop-shadow(0 4px 2px #40566b22); animation:bounce .8s ease-in-out infinite alternate }
+    .critter:nth-child(2n) { animation-delay:-.4s }
+    @keyframes bounce { to { transform:translateY(-4px) rotate(3deg) } }
+    .group-total { text-align:right; color:#7290a4; font-weight:900 }
+    .equation { background:linear-gradient(135deg,#e4f8e9,#f2ffed); border-radius:20px;
+      padding:18px 12px; text-align:center; margin-top:17px }
+    .equation .sum { font-size:clamp(1.25rem,5vw,2rem); font-weight:1000; color:#287043; word-break:break-word }
+    .equation .product { font-size:1.05rem; font-weight:900; color:#4b7859; margin-top:5px }
+    .btn { border-radius:15px; padding:12px 17px; font-weight:900; background:#69b9e8;
+      color:#123e5a; box-shadow:0 4px 0 #4695c3; }
+    .btn:active { transform:translateY(3px); box-shadow:0 1px 0 #4695c3 }
+    .btn.green { background:#91dda5; box-shadow:0 4px 0 #5eaf75; color:#1e6033 }
+    .btn.light { background:#f1f6fa; box-shadow:0 4px 0 #dce7ee; color:#476176 }
+    .btn:disabled { opacity:.45; cursor:not-allowed }
+    .center { text-align:center }
+    .quiz { background:#fff9e6; border:1px solid #ffedb5; border-radius:20px; padding:17px; margin-top:16px }
+    .quiz h3 { margin:0 0 6px; font-size:1.3rem }
+    .answers { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:13px 0 }
+    .answer { padding:13px 5px; background:#fff; border:2px solid #f0dfb0; border-radius:14px;
+      color:#5b4b28; font-size:1.2rem; font-weight:1000 }
+    .answer.selected { border-color:#75bf8b; background:#e9faed }
+    .feedback { min-height:26px; font-weight:900; text-align:center; margin:8px 0 }
+    footer { text-align:center; color:#68859a; font-size:.8rem; padding:16px }
+    @media(max-width:520px) {
+      .group { grid-template-columns:62px 1fr 36px; gap:5px; padding:9px 7px }
+      .group-label { font-size:.65rem }
+      .scene { min-height:135px }
+      .panel { border-radius:20px }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="eyebrow">⭐ JÁTÉKOS SZORZÓTÁBLA-GYAKORLÁS ⭐</span>
+      <h1>Nyusziország</h1>
+      <p>Segíts a kis állatoknak csoportokba állni!</p>
+    </header>
+
+    <section class="scene" aria-label="Mesés rét">
+      <span class="cloud one">☁️</span><span class="cloud two">☁️</span>
+      <div class="hill left"></div><div class="hill right"></div>
+      <div class="scene-title"><div class="house">🏡🌷</div><strong>Üdvözlünk a varázsréten!</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="topline">
+        <span class="pill" id="level">1. KÜLDETÉS</span>
+        <span class="stars" id="starCount">⭐ 0 csillag</span>
+      </div>
+      <h2 style="margin-top:17px">1. Válaszd ki, hány figura legyen egy csoportban!</h2>
+      <div class="choices" id="tableChoices">
+        <button class="choice" data-size="2">2-es szorzó</button>
+        <button class="choice active" data-size="3">3-as szorzó</button>
+      </div>
+
+      <h2 style="margin-top:22px">2. Hány csoportot készítsünk?</h2>
+      <div class="countrow">
+        <button class="step" id="minus" aria-label="Kevesebb csoport">−</button>
+        <div class="count"><span id="groupCount">3</span> csoport</div>
+        <button class="step" id="plus" aria-label="Több csoport">+</button>
+      </div>
+
+      <h2>3. Válassz kis állatokat!</h2>
+      <div class="choices" id="animalChoices">
+        <button class="animal active" data-animal="🐰" aria-label="Nyuszi">🐰</button>
+        <button class="animal" data-animal="🐻" aria-label="Maci">🐻</button>
+        <button class="animal" data-animal="🐼" aria-label="Panda">🐼</button>
+        <button class="animal" data-animal="🐸" aria-label="Béka">🐸</button>
+        <button class="animal" data-animal="🐱" aria-label="Cica">🐱</button>
+      </div>
+
+      <div class="groups" id="groups" aria-live="polite"></div>
+
+      <div class="equation">
+        <div class="sum" id="sum">3 + 3 + 3 = ?</div>
+        <div class="product" id="product">3 csoport × 3 figura = ?</div>
+        <button class="btn green" id="reveal" style="margin-top:13px">Mutasd az eredményt! ✨</button>
+        <div class="sum" id="result" hidden style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="topline"><h2 style="margin:0">🏆 Mini kvíz</h2><span class="pill">Bónusz küldetés</span></div>
+      <p class="muted">Nézd meg a csoportokat, és válaszd ki a helyes eredményt!</p>
+      <div class="quiz">
+        <h3 id="question">Mennyi 3 × 3?</h3>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="center"><button class="btn" id="nextQuestion">Következő kérdés →</button></div>
+      </div>
+    </section>
+    <footer>Készült sok-sok mosollyal 💛 · Nyusziország tanulóapp</footer>
+  </main>
+
+  <script>
+    (() => {
+      let size = 3, groups = 3, animal = "🐰", revealed = false, stars = 0;
+      const $ = id => document.getElementById(id);
+      const total = () => size * groups;
+
+      function render() {
+        $("groupCount").textContent = groups;
+        $("minus").disabled = groups <= 1;
+        $("plus").disabled = groups >= 10;
+        document.querySelectorAll("[data-size]").forEach(b =>
+          b.classList.toggle("active", Number(b.dataset.size) === size));
+        document.querySelectorAll("[data-animal]").forEach(b =>
+          b.classList.toggle("active", b.dataset.animal === animal));
+        $("groups").innerHTML = "";
+        for (let i=0; i<groups; i++) {
+          const row = document.createElement("div");
+          row.className = "group";
+          const label = document.createElement("div");
+          label.className = "group-label";
+          label.textContent = `${i+1}. CSOPORT`;
+          const creatures = document.createElement("div");
+          creatures.className = "bunnies";
+          for (let j=0; j<size; j++) {
+            const critter = document.createElement("span");
+            critter.className = "critter";
+            critter.textContent = animal;
+            critter.style.animationDelay = `${(i*size+j)*0.07}s`;
+            creatures.appendChild(critter);
+          }
+          const amount = document.createElement("div");
+          amount.className = "group-total";
+          amount.textContent = `+${size}`;
+          row.append(label, creatures, amount);
+          $("groups").appendChild(row);
+        }
+        $("sum").textContent = Array(groups).fill(size).join(" + ") + (revealed ? ` = ${total()}` : " = ?");
+        $("product").textContent = `${groups} csoport × ${size} figura = ${revealed ? total() : "?"}`;
+        $("result").hidden = !revealed;
+        $("result").textContent = `${total()} figura! 🎉`;
+        $("reveal").textContent = revealed ? "Eredmény elrejtése 🙈" : "Mutasd az eredményt! ✨";
+        $("starCount").textContent = `⭐ ${stars} csillag`;
+      }
+      function resetReveal() { revealed = false; render(); }
+      document.querySelectorAll("[data-size]").forEach(b => b.addEventListener("click", () => {
+        size = Number(b.dataset.size); resetReveal();
+      }));
+      document.querySelectorAll("[data-animal]").forEach(b => b.addEventListener("click", () => {
+        animal = b.dataset.animal; render();
+      }));
+      $("minus").addEventListener("click", () => { groups=Math.max(1,groups-1); resetReveal(); });
+      $("plus").addEventListener("click", () => { groups=Math.min(10,groups+1); resetReveal(); });
+      $("reveal").addEventListener("click", () => { revealed=!revealed; render(); });
+
+      const questions = [
+        [2,3],[3,4],[2,7],[3,6],[2,9],[3,8],[3,7],[2,6],[3,9],[2,10]
+      ];
+      let qIndex = 0, selected = null, awarded = false;
+      function renderQuestion() {
+        const [a,b] = questions[qIndex], answer = a*b;
+        $("question").textContent = `Mennyi ${a} × ${b}?`;
+        $("answers").innerHTML = "";
+        [answer-1,answer,answer+1].filter(n=>n>0).sort((x,y)=>x-y).forEach(n => {
+          const button = document.createElement("button");
+          button.className = "answer";
+          button.textContent = n;
+          button.addEventListener("click", () => {
+            if (selected !== null) return;
+            selected = n;
+            if (n === answer) {
+              button.classList.add("selected");
+              $("feedback").textContent = "ÜGYES VAGY! +1 csillag 🎉";
+              if (!awarded) { stars++; awarded=true; $("starCount").textContent=`⭐ ${stars} csillag`; }
+            } else {
+              $("feedback").textContent = `Majdnem! A helyes válasz: ${answer}. Próbáld megjegyezni! 💪`;
+            }
+            $("answers").querySelectorAll("button").forEach(x=>x.disabled=true);
+          });
+          $("answers").appendChild(button);
+        });
+        $("feedback").textContent = "";
+        $("nextQuestion").textContent = qIndex === questions.length-1 ? "Újrakezdés ↻" : "Következő kérdés →";
+        selected = null; awarded=false;
+      }
+      $("nextQuestion").addEventListener("click", () => {
+        qIndex = (qIndex+1) % questions.length;
+        renderQuestion();
+      });
+      render(); renderQuestion();
+    })();
+  </script>
+</body>
+</html>
