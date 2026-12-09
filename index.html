@@ -48,12 +48,17 @@
  <div class="modal">
   <h2 id="modalTitle">Nagyszerű munka!</h2>
   <p id="modalText"></p>
+  <div class="setting-control" id="multiplicationSetting" hidden>
+   <label for="maxMultiplicationBase">Legnagyobb szorzótényező: <output id="maxMultiplicationBaseValue">3</output></label>
+   <input id="maxMultiplicationBase" type="range" min="2" max="10" step="1" value="3">
+   <small>A módosítás új játékot indít.</small>
+  </div>
   <button id="modalButton">Folytatás</button>
  </div>
 </div>
 
 <script src="number-sounds.js"></script>
 <script src="progress-results.js"></script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app-bootstrap.js"></script>
 </body>
 </html>
