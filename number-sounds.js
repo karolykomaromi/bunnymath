@@ -1,17 +1,12 @@
-/* Play the MP3 clips listed in sounds/original/map.txt in place of speech synthesis. */
+/* Play available MP3 clips for Hungarian numbers 1-100; skip missing audio. */
 (function () {
   const baseUrl = new URL('sounds/original/', document.baseURI);
-  // Playback-rate multiplier: 1.25 means 25% faster. Adjust this value to fine-tune.
   const playbackRate = 1.25;
-  // Start the next mapped clip this many seconds before the current clip ends.
   const clipOverlapSeconds = 0.12;
-  const numberWords = [
-    'egy', 'kettő', 'három', 'négy', 'öt', 'hat', 'hét', 'nyolc', 'kilenc', 'tíz',
-    'tizenegy', 'tizenkettő', 'tizenhárom', 'tizennégy', 'tizenöt', 'tizenhat',
-    'tizenhét', 'tizennyolc', 'tizenkilenc', 'húsz', 'huszonegy', 'huszonkettő',
-    'huszonhárom', 'huszonnégy', 'huszonöt', 'huszonhat', 'huszonhét', 'huszonnyolc',
-    'huszonkilenc', 'harminc', 'harmincegy'
-  ];
+  const speech = window.speechSynthesis;
+  if (!speech) return;
+
+  const nativeCancel = speech.cancel.bind(speech);
   const clipsByNumber = new Map();
   let generation = 0;
   const activeAudios = new Set();
@@ -29,7 +24,7 @@
         if (separator < 1) continue;
         const number = Number(line.slice(0, separator).trim());
         const clips = line.slice(separator + 1).split('|').map((clip) => clip.trim()).filter(Boolean);
-        if (Number.isInteger(number) && number > 0 && clips.length) {
+        if (Number.isInteger(number) && number >= 1 && number <= 100 && clips.length) {
           clipsByNumber.set(number, clips);
         }
       }
@@ -47,6 +42,15 @@
       audio.currentTime = 0;
     }
     activeAudios.clear();
+    nativeCancel();
+  }
+
+  function skipNumber(utterance) {
+    if (typeof utterance.onerror === 'function') {
+      utterance.onerror({error: 'number-audio-not-found'});
+    } else if (typeof utterance.onend === 'function') {
+      utterance.onend();
+    }
   }
 
   function playClips(clips, clipIndex, run, utterance) {
@@ -78,17 +82,13 @@
     audio.onended = () => {
       activeAudios.delete(audio);
       if (run !== generation) return;
-      if (clipIndex + 1 < clips.length) {
-        // Metadata may not be available in time; still advance if the clip ended.
-        startNext();
-      } else if (typeof utterance.onend === 'function') {
-        utterance.onend();
-      }
+      if (clipIndex + 1 < clips.length) startNext();
+      else if (typeof utterance.onend === 'function') utterance.onend();
     };
     audio.onerror = () => {
       activeAudios.delete(audio);
       if (run !== generation) return;
-      if (typeof utterance.onerror === 'function') utterance.onerror({ error: 'audio-playback-failed' });
+      skipNumber(utterance);
     };
     audio.play().then(() => {
       if (run === generation && typeof utterance.onstart === 'function' && clipIndex === 0) {
@@ -97,27 +97,21 @@
     }).catch((error) => {
       activeAudios.delete(audio);
       if (run !== generation) return;
-      console.warn('Number audio could not be played.', error);
-      if (typeof utterance.onerror === 'function') utterance.onerror({ error: 'audio-playback-failed' });
+      console.warn('Number audio could not be played; skipping it.', error);
+      skipNumber(utterance);
     });
   }
 
-  const speech = window.speechSynthesis;
-  if (!speech) return;
-
   speech.cancel = cancel;
   speech.speak = async function (utterance) {
-    const run = generation;
+    const run = ++generation;
     await mapReady;
     if (run !== generation) return;
 
-    const wordIndex = numberWords.indexOf(String(utterance.text || '').trim().toLocaleLowerCase('hu-HU'));
-    // The existing game passes count N as word N (array index N); index N-1
-    // is the spoken name of N, so preserve that convention for MP3 lookup.
-    const number = wordIndex;
-    const clips = clipsByNumber.get(number);
+    const number = Number.isInteger(utterance.number) ? utterance.number : null;
+    const clips = number !== null ? clipsByNumber.get(number) : null;
     if (!clips) {
-      if (typeof utterance.onerror === 'function') utterance.onerror({ error: 'number-audio-not-found' });
+      skipNumber(utterance);
       return;
     }
     playClips(clips, 0, run, utterance);
