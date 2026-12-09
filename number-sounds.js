@@ -3,6 +3,8 @@
   const baseUrl = new URL('sounds/original/', document.baseURI);
   // Playback-rate multiplier: 1.25 means 25% faster. Adjust this value to fine-tune.
   const playbackRate = 1.25;
+  // Start the next mapped clip this many seconds before the current clip ends.
+  const clipOverlapSeconds = 0.12;
   const numberWords = [
     'egy', 'kettő', 'három', 'négy', 'öt', 'hat', 'hét', 'nyolc', 'kilenc', 'tíz',
     'tizenegy', 'tizenkettő', 'tizenhárom', 'tizennégy', 'tizenöt', 'tizenhat',
@@ -12,7 +14,8 @@
   ];
   const clipsByNumber = new Map();
   let generation = 0;
-  let activeAudio = null;
+  const activeAudios = new Set();
+  const scheduledStarts = new Set();
 
   const mapReady = fetch(new URL('map.txt', baseUrl))
     .then((response) => {
@@ -35,32 +38,56 @@
 
   function cancel() {
     generation++;
-    if (activeAudio) {
-      activeAudio.onended = null;
-      activeAudio.onerror = null;
-      activeAudio.pause();
-      activeAudio.currentTime = 0;
-      activeAudio = null;
+    for (const timer of scheduledStarts) clearTimeout(timer);
+    scheduledStarts.clear();
+    for (const audio of activeAudios) {
+      audio.onended = null;
+      audio.onerror = null;
+      audio.pause();
+      audio.currentTime = 0;
     }
+    activeAudios.clear();
   }
 
   function playClips(clips, clipIndex, run, utterance) {
     if (run !== generation) return;
-    if (clipIndex >= clips.length) {
-      activeAudio = null;
-      if (typeof utterance.onend === 'function') utterance.onend();
-      return;
-    }
+    if (clipIndex >= clips.length) return;
 
     const audio = new Audio(new URL(`${clips[clipIndex]}.mp3`, baseUrl));
     audio.playbackRate = playbackRate;
-    activeAudio = audio;
+    audio.preload = 'auto';
+    activeAudios.add(audio);
+    let nextStarted = false;
+
+    const startNext = () => {
+      if (nextStarted || run !== generation || clipIndex + 1 >= clips.length) return;
+      nextStarted = true;
+      playClips(clips, clipIndex + 1, run, utterance);
+    };
+
+    audio.onloadedmetadata = () => {
+      if (run !== generation || clipIndex + 1 >= clips.length) return;
+      const remainingSeconds = audio.duration / playbackRate - audio.currentTime / playbackRate;
+      const delay = Math.max(0, (remainingSeconds - clipOverlapSeconds) * 1000);
+      const timer = setTimeout(() => {
+        scheduledStarts.delete(timer);
+        startNext();
+      }, delay);
+      scheduledStarts.add(timer);
+    };
     audio.onended = () => {
-      if (run === generation) playClips(clips, clipIndex + 1, run, utterance);
+      activeAudios.delete(audio);
+      if (run !== generation) return;
+      if (clipIndex + 1 < clips.length) {
+        // Metadata may not be available in time; still advance if the clip ended.
+        startNext();
+      } else if (typeof utterance.onend === 'function') {
+        utterance.onend();
+      }
     };
     audio.onerror = () => {
+      activeAudios.delete(audio);
       if (run !== generation) return;
-      activeAudio = null;
       if (typeof utterance.onerror === 'function') utterance.onerror({ error: 'audio-playback-failed' });
     };
     audio.play().then(() => {
@@ -68,8 +95,8 @@
         utterance.onstart();
       }
     }).catch((error) => {
+      activeAudios.delete(audio);
       if (run !== generation) return;
-      activeAudio = null;
       console.warn('Number audio could not be played.', error);
       if (typeof utterance.onerror === 'function') utterance.onerror({ error: 'audio-playback-failed' });
     });
