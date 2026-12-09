@@ -2,7 +2,7 @@
 (function () {
   const baseUrl = new URL('sounds/original/', document.baseURI);
   const playbackRate = 1.25;
-  const clipOverlapSeconds = 0.12;
+  const clipOverlapSeconds = 0.02;
   const speech = window.speechSynthesis;
   if (!speech) return;
 
