@@ -104,7 +104,9 @@
 
   speech.cancel = cancel;
   speech.speak = async function (utterance) {
-    const run = ++generation;
+    // Share a cancellation epoch, not a playback generation: each utterance
+    // owns its clip sequence so a new touch can speak while earlier ones play.
+    const run = generation;
     await mapReady;
     if (run !== generation) return;
 
