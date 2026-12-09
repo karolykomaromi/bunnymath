@@ -18,9 +18,20 @@ source = source.replace(
   'for(let base=2;base<=highestMultiplicationBase;base++) for(let n=1;n<=10;n++)'
 );
 
-// Register these handlers in app.js's module scope so they can update its
-// task-generation state directly. Assigning them here also avoids fragile
-// textual replacement of the existing settings/modal handlers.
+// The count array is zero-indexed, while the sound map uses human numbers
+// starting at 1. Pass the explicit number to the sound adapter and speak the
+// matching Hungarian word for both counting and correction feedback.
+source = source.replace(
+  'new SpeechSynthesisUtterance(hungarianNumbers[count]??String(count))',
+  'Object.assign(new SpeechSynthesisUtterance(hungarianNumbers[count-1]??String(count)),{number:count})'
+);
+source = source.replace(
+  'new SpeechSynthesisUtterance(hungarianNumbers[answer]??String(answer))',
+  'Object.assign(new SpeechSynthesisUtterance(hungarianNumbers[answer-1]??String(answer)),{number:answer})'
+);
+
+// Register settings handlers in app.js's module scope so they can update its
+// task-generation state directly.
 source += `
 const multiplicationSetting=document.querySelector('#multiplicationSetting');
 const maxMultiplicationBase=document.querySelector('#maxMultiplicationBase');
