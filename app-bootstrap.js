@@ -33,6 +33,12 @@ source = source.replace(
   'window.setTimeout(countNext,220);'
 );
 
+// Reset touch state whenever the game replaces the current animals.
+source = source.replace(
+  'function clearWorld(){',
+  'function clearWorld(){ animalTouchInProgress=false;'
+);
+
 // Register settings handlers in app.js's module scope so they can update its
 // task-generation state directly.
 source += `
@@ -69,6 +75,82 @@ modalButton.onclick=()=>{
   loadTask();
  }
 };
+`;
+
+// Let a tap or click identify the animal and give it a jump, spoken count, and
+// short shrink-away animation. Use var so clearWorld can reset it before this
+// appended code has executed during initial task setup.
+source += `
+var animalTouchInProgress=false;
+const animalTouchRaycaster=new THREE.Raycaster();
+const animalTouchPointer=new THREE.Vector2();
+canvas.addEventListener('pointerdown',event=>{
+ if(answered||animalTouchInProgress)return;
+ const bounds=canvas.getBoundingClientRect();
+ animalTouchPointer.x=((event.clientX-bounds.left)/bounds.width)*2-1;
+ animalTouchPointer.y=-((event.clientY-bounds.top)/bounds.height)*2+1;
+ animalTouchRaycaster.setFromCamera(animalTouchPointer,camera);
+ const hit=animalTouchRaycaster.intersectObjects(currentAnimals,true)[0];
+ let critter=hit?.object;
+ while(critter&&!currentAnimals.includes(critter))critter=critter.parent;
+ if(!critter||critter.userData.touched)return;
+ const count=currentAnimals.indexOf(critter)+1;
+ if(count<1)return;
+ animalTouchInProgress=true;
+ critter.userData.touched=true;
+ tipRunId++;
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ jumpingAnimals=[];
+ labelSprite.visible=false;
+ lastCountedAnimal=null;
+ currentAnimals.forEach(animal=>{
+  animal.position.y=animal.userData.baseY??animal.position.y;
+  animal.rotation.x=animal.userData.baseRotationX??animal.rotation.x;
+  animal.rotation.z=animal.userData.baseRotationZ??animal.rotation.z;
+ });
+ const baseY=critter.userData.baseY??critter.position.y;
+ const baseRotationZ=critter.userData.baseRotationZ??critter.rotation.z;
+ const jumpStarted=performance.now();
+ const jump=now=>{
+  if(!critter.parent){animalTouchInProgress=false;return;}
+  const progress=Math.min((now-jumpStarted)/520,1);
+  critter.position.y=baseY+Math.sin(progress*Math.PI)*1.05;
+  critter.rotation.z=baseRotationZ+Math.sin(progress*Math.PI)*.12;
+  if(progress<1){requestAnimationFrame(jump);return;}
+  critter.position.y=baseY;
+  critter.rotation.z=baseRotationZ;
+  const disappear=()=>{
+   const shrinkStarted=performance.now();
+   const originalScale=critter.scale.x;
+   const shrink=now=>{
+    if(!critter.parent){animalTouchInProgress=false;return;}
+    const progress=Math.min((now-shrinkStarted)/240,1);
+    critter.scale.setScalar(originalScale*(1-progress));
+    if(progress<1){requestAnimationFrame(shrink);return;}
+    critter.visible=false;
+    animalTouchInProgress=false;
+   };
+   requestAnimationFrame(shrink);
+  };
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){
+   disappear();
+   return;
+  }
+  const utterance=Object.assign(
+   new SpeechSynthesisUtterance(hungarianNumbers[count-1]??String(count)),
+   {number:count}
+  );
+  utterance.lang='hu-HU';
+  utterance.rate=1.12;
+  utterance.pitch=1.05;
+  const voice=speechSynthesis.getVoices().find(item=>item.lang.toLowerCase().startsWith('hu'));
+  if(voice)utterance.voice=voice;
+  utterance.onend=disappear;
+  utterance.onerror=disappear;
+  speechSynthesis.speak(utterance);
+ };
+ requestAnimationFrame(jump);
+});
 `;
 
 const moduleUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
