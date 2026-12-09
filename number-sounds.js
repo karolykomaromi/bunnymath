@@ -1,6 +1,8 @@
 /* Play the MP3 clips listed in sounds/original/map.txt in place of speech synthesis. */
 (function () {
   const baseUrl = new URL('sounds/original/', document.baseURI);
+  // Playback-rate multiplier: 1.25 means 25% faster. Adjust this value to fine-tune.
+  const playbackRate = 1.25;
   const numberWords = [
     'egy', 'kettő', 'három', 'négy', 'öt', 'hat', 'hét', 'nyolc', 'kilenc', 'tíz',
     'tizenegy', 'tizenkettő', 'tizenhárom', 'tizennégy', 'tizenöt', 'tizenhat',
@@ -51,6 +53,7 @@
     }
 
     const audio = new Audio(new URL(`${clips[clipIndex]}.mp3`, baseUrl));
+    audio.playbackRate = playbackRate;
     activeAudio = audio;
     audio.onended = () => {
       if (run === generation) playClips(clips, clipIndex + 1, run, utterance);
