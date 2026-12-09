@@ -1,4 +1,4 @@
-/* Play MP3 clips for Hungarian numbers 1-100. Missing clips fall back to speech synthesis. */
+/* Play available MP3 clips for Hungarian numbers 1-100; skip missing audio. */
 (function () {
   const baseUrl = new URL('sounds/original/', document.baseURI);
   const playbackRate = 1.25;
@@ -7,7 +7,6 @@
   if (!speech) return;
 
   const nativeCancel = speech.cancel.bind(speech);
-  const nativeSpeak = speech.speak.bind(speech);
   const clipsByNumber = new Map();
   let generation = 0;
   const activeAudios = new Set();
@@ -46,9 +45,12 @@
     nativeCancel();
   }
 
-  function speakFallback(utterance) {
-    if (typeof utterance.onerror === 'function') utterance.onerror({error: 'number-audio-not-found'});
-    nativeSpeak(utterance);
+  function skipNumber(utterance) {
+    if (typeof utterance.onerror === 'function') {
+      utterance.onerror({error: 'number-audio-not-found'});
+    } else if (typeof utterance.onend === 'function') {
+      utterance.onend();
+    }
   }
 
   function playClips(clips, clipIndex, run, utterance) {
@@ -86,13 +88,17 @@
     audio.onerror = () => {
       activeAudios.delete(audio);
       if (run !== generation) return;
-      speakFallback(utterance);
+      skipNumber(utterance);
     };
     audio.play().then(() => {
-      if (run === generation && typeof utterance.onstart === 'function' && clipIndex === 0) utterance.onstart();
-    }).catch(() => {
+      if (run === generation && typeof utterance.onstart === 'function' && clipIndex === 0) {
+        utterance.onstart();
+      }
+    }).catch((error) => {
       activeAudios.delete(audio);
-      if (run === generation) speakFallback(utterance);
+      if (run !== generation) return;
+      console.warn('Number audio could not be played; skipping it.', error);
+      skipNumber(utterance);
     });
   }
 
@@ -105,7 +111,7 @@
     const number = Number.isInteger(utterance.number) ? utterance.number : null;
     const clips = number !== null ? clipsByNumber.get(number) : null;
     if (!clips) {
-      speakFallback(utterance);
+      skipNumber(utterance);
       return;
     }
     playClips(clips, 0, run, utterance);

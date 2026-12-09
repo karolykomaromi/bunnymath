@@ -18,9 +18,7 @@ source = source.replace(
   'for(let base=2;base<=highestMultiplicationBase;base++) for(let n=1;n<=10;n++)'
 );
 
-// The count array is zero-indexed, while the sound map uses human numbers
-// starting at 1. Pass the explicit number to the sound adapter and speak the
-// matching Hungarian word for both counting and correction feedback.
+// The count array is zero-indexed; the sound map starts at number 1.
 source = source.replace(
   'new SpeechSynthesisUtterance(hungarianNumbers[count]??String(count))',
   'Object.assign(new SpeechSynthesisUtterance(hungarianNumbers[count-1]??String(count)),{number:count})'
@@ -28,6 +26,11 @@ source = source.replace(
 source = source.replace(
   'new SpeechSynthesisUtterance(hungarianNumbers[answer]??String(answer))',
   'Object.assign(new SpeechSynthesisUtterance(hungarianNumbers[answer-1]??String(answer)),{number:answer})'
+);
+// Slow the visual count slightly when sound is disabled.
+source = source.replace(
+  'window.setTimeout(countNext,140);',
+  'window.setTimeout(countNext,220);'
 );
 
 // Register settings handlers in app.js's module scope so they can update its
