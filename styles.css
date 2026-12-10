@@ -129,6 +129,8 @@ body{
 .setting-control label{display:block;font-weight:900;margin-bottom:12px}
 .setting-control output{display:inline-block;min-width:2ch;color:#8751b8;font-size:1.2em}
 .setting-control input{width:100%;accent-color:#9860bd;cursor:pointer}
+.setting-control select{width:100%;border:2px solid #d5c3a5;border-radius:12px;background:white;color:#40336f;padding:11px 12px;font:inherit;font-weight:800;cursor:pointer}
+.setting-control select:disabled{cursor:wait;opacity:.7}
 .setting-control small{display:block;margin-top:8px;color:#65558d}
 
 @media(max-width:760px){
