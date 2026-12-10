@@ -1,7 +1,5 @@
 /* Play available MP3 clips for Hungarian numbers 1-100; skip missing audio. */
 (function () {
-  const playbackRate = 1.25;
-  const clipOverlapSeconds = 0.02;
   const speech = window.speechSynthesis;
   if (!speech) return;
 
@@ -9,6 +7,8 @@
   let clipsByNumber = new Map();
   let baseUrl;
   let selectedFolder;
+  let playbackRate = 1.25;
+  let clipOverlapSeconds = 0.02;
   let generation = 0;
   let mapReady;
   const activeAudios = new Set();
@@ -16,26 +16,26 @@
 
   function loadMap(folder) {
     const folderUrl = new URL(`sounds/${encodeURIComponent(folder)}/`, document.baseURI);
-    return fetch(new URL('map.txt', folderUrl))
+    return fetch(new URL('map.json', folderUrl))
       .then((response) => {
         if (!response.ok) throw new Error(`Could not load sound map (${response.status})`);
-        return response.text();
+        return response.json();
       })
-      .then((text) => {
+      .then((config) => {
+        if (!Array.isArray(config.numbers)) throw new Error(`Sound map for ${folder} must contain a numbers array.`);
         const nextClips = new Map();
-        for (const rawLine of text.split(/\r?\n/)) {
-          const line = rawLine.trim();
-          const separator = line.indexOf(':');
-          if (separator < 1) continue;
-          const number = Number(line.slice(0, separator).trim());
-          const clips = line.slice(separator + 1).split('|').map((clip) => clip.trim()).filter(Boolean);
-          if (Number.isInteger(number) && number >= 1 && number <= 100 && clips.length) {
-            nextClips.set(number, clips);
-          }
-        }
+        config.numbers.forEach((value, index) => {
+          const clips = Array.isArray(value) ? value : typeof value === 'string' ? value.split('|') : [];
+          const validClips = clips.map((clip) => String(clip).trim()).filter((clip) => /^[a-z0-9-]+$/.test(clip));
+          if (index < 100 && validClips.length) nextClips.set(index + 1, validClips);
+        });
         if (folder === selectedFolder) {
           clipsByNumber = nextClips;
           baseUrl = folderUrl;
+          playbackRate = Number.isFinite(config.playbackRate) && config.playbackRate > 0 ? config.playbackRate : 1.25;
+          clipOverlapSeconds = Number.isFinite(config.clipOverlapSeconds) && config.clipOverlapSeconds >= 0
+            ? config.clipOverlapSeconds
+            : 0.02;
         }
       });
   }
