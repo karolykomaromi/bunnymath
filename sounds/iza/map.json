@@ -1,6 +1,6 @@
 {
-  "playbackRate": 1.25,
-  "clipOverlapSeconds": 0.02,
+  "playbackRate": 1.0,
+  "clipOverlapSeconds": 0.001,
   "numbers": [
     "egy", "ketto", "harom", "negy", "ot", "hat", "het", "nyolc", "kilenc", "tiz",
     "tizen|egy", "tizen|ketto", "tizen|harom", "tizen|negy", "tizen|ot", "tizen|hat", "tizen|het", "tizen|nyolc", "tizen|kilenc",
