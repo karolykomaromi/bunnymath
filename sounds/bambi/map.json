@@ -1,0 +1,17 @@
+{
+  "playbackRate": 1.25,
+  "clipOverlapSeconds": 0.02,
+  "numbers": [
+    "egy", "ketto", "harom", "negy", "ot", "hat", "het", "nyolc", "kilenc", "tiz",
+    "tizen|egy", "tizen|ketto", "tizen|harom", "tizen|negy", "tizen|ot", "tizen|hat", "tizen|het", "tizen|nyolc", "tizen|kilenc",
+    "husz", "huszon|egy", "huszon|ketto", "huszon|harom", "huszon|negy", "huszon|ot", "huszon|hat", "huszon|het", "huszon|nyolc", "huszon|kilenc",
+    "harminc", "harminc|egy", "harminc|ketto", "harminc|harom", "harminc|negy", "harminc|ot", "harminc|hat", "harminc|het", "harminc|nyolc", "harminc|kilenc",
+    "negyven", "negyven|egy", "negyven|ketto", "negyven|harom", "negyven|negy", "negyven|ot", "negyven|hat", "negyven|het", "negyven|nyolc", "negyven|kilenc",
+    "otven", "otven|egy", "otven|ketto", "otven|harom", "otven|negy", "otven|ot", "otven|hat", "otven|het", "otven|nyolc", "otven|kilenc",
+    "hatvan", "hatvan|egy", "hatvan|ketto", "hatvan|harom", "hatvan|negy", "hatvan|ot", "hatvan|hat", "hatvan|het", "hatvan|nyolc", "hatvan|kilenc",
+    "hetven", "hetven|egy", "hetven|ketto", "hetven|harom", "hetven|negy", "hetven|ot", "hetven|hat", "hetven|het", "hetven|nyolc", "hetven|kilenc",
+    "nyolcvan", "nyolcvan|egy", "nyolcvan|ketto", "nyolcvan|harom", "nyolcvan|negy", "nyolcvan|ot", "nyolcvan|hat", "nyolcvan|het", "nyolcvan|nyolc", "nyolcvan|kilenc",
+    "kilencven", "kilencven|egy", "kilencven|ketto", "kilencven|harom", "kilencven|negy", "kilencven|ot", "kilencven|hat", "kilencven|het", "kilencven|nyolc", "kilencven|kilenc",
+    "szaz"
+  ]
+}

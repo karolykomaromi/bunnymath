@@ -45,12 +45,26 @@ source += `
 const multiplicationSetting=document.querySelector('#multiplicationSetting');
 const maxMultiplicationBase=document.querySelector('#maxMultiplicationBase');
 const maxMultiplicationBaseValue=document.querySelector('#maxMultiplicationBaseValue');
+const soundSetSetting=document.querySelector('#soundSetSetting');
+const soundSet=document.querySelector('#soundSet');
 const modalButton=document.querySelector('#modalButton');
 const settingsButton=document.querySelector('#settings');
+window.numberSoundSettings?.ready.then(({sets,selectedFolder})=>{
+ soundSet.replaceChildren(...sets.map(({id,label})=>{
+  const option=document.createElement('option');
+  option.value=id;
+  option.textContent=label||id;
+  return option;
+ }));
+ soundSet.value=selectedFolder;
+ soundSet.disabled=false;
+});
+soundSet.onchange=()=>window.numberSoundSettings?.setFolder(soundSet.value);
 settingsButton.onclick=()=>{
  document.querySelector('#modalTitle').textContent='Beállítások';
- document.querySelector('#modalText').textContent='Válaszd ki, meddig gyakoroljatok szorzótáblát. A hangszóró gombbal kapcsolhatod ki és be a magyar számolást.';
+ document.querySelector('#modalText').textContent='Válaszd ki, meddig gyakoroljatok szorzótáblát, és melyik hangmappából szólaljanak meg a számok. A hangszóró gombbal kapcsolhatod ki és be a számolást.';
  multiplicationSetting.hidden=false;
+ soundSetSetting.hidden=false;
  maxMultiplicationBase.value=highestMultiplicationBase;
  maxMultiplicationBaseValue.textContent=highestMultiplicationBase;
  modalButton.textContent='Vissza a játékhoz';
@@ -64,6 +78,7 @@ maxMultiplicationBase.oninput=()=>{
 modalButton.onclick=()=>{
  document.querySelector('#overlay').style.display='none';
  multiplicationSetting.hidden=true;
+ soundSetSetting.hidden=true;
  if(highestMultiplicationBase!==taskBaseLimit||index>=10){
   index=0;
   score=0;
