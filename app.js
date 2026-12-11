@@ -417,10 +417,6 @@ function choose(value,answer){
  updateDots();
  document.querySelectorAll('.answer').forEach(button=>{
   button.disabled=true;
-  if(Number(button.textContent)===answer){
-   button.style.outline='5px solid #55a85b';
-   button.style.outlineOffset='2px';
-  }
   if(Number(button.textContent)===value&&value!==answer){
    button.style.opacity='.55';
    button.style.filter='grayscale(.7)';
@@ -438,15 +434,6 @@ function choose(value,answer){
   document.querySelector('#feedback').textContent=`Nem egészen — a helyes válasz: ${answer}.`;
   document.querySelector('#yayText').textContent='PRÓBÁLD ÚJRA!';
   reactToAnswer('faint');
-  if(allowSound&&'speechSynthesis' in window){
-   speechSynthesis.cancel();
-   const utterance=new SpeechSynthesisUtterance(hungarianNumbers[answer]??String(answer));
-   utterance.lang='hu-HU';
-   utterance.rate=1.05;
-   const voice=speechSynthesis.getVoices().find(item=>item.lang.toLowerCase().startsWith('hu'));
-   if(voice) utterance.voice=voice;
-   speechSynthesis.speak(utterance);
-  }
   setTimeout(next,4100);
  }
 }
