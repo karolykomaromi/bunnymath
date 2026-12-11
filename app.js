@@ -122,6 +122,7 @@ let score=0;
 let incorrectGuesses=0;
 let answered=false;
 let allowSound=false;
+let cancelAnswerSounds=null;
 let lastCountedAnimal=null;
 const stepResults=Array(10).fill(null);
 
@@ -325,21 +326,26 @@ function animate(){
 function reactToAnswer(kind){
  const shuffled=shuffle(currentAnimals);
  const now=performance.now();
+ let completionTime=now;
  shuffled.forEach((critter,position)=>{
   jumpingAnimals=jumpingAnimals.filter(item=>item.animal!==critter);
   critter.visible=true;
   critter.userData.cheerPhase=Math.random()*Math.PI*2;
   const direction=Math.random()<.5?-1:1;
+  const start=now+position*25+Math.random()*180;
+  const duration=kind==='joy'?3400+Math.random()*400:1900+Math.random()*300;
+  completionTime=Math.max(completionTime,start+duration);
   jumpingAnimals.push({
    animal:critter,
-   start:now+position*25+Math.random()*180,
-   duration:kind==='joy'?3400+Math.random()*400:1900+Math.random()*300,
+   start,
+   duration,
    kind:kind==='joy'?'cheer':'faint',
    amplitude:.35+Math.random()*.75,
    cycles:3+Math.floor(Math.random()*3),
    tilt:direction*(kind==='faint'?1.0+Math.random()*.65:.08+Math.random()*.2)
   });
  });
+ return completionTime-now;
 }
 
 function jumpAnimal(animal,count){
@@ -409,18 +415,64 @@ function loadTask(){
  });
 }
 
-function playAnswerSound(correct){
- if(!allowSound)return;
- const reaction=correct?'yay':'nay';
- const clip=1+Math.floor(Math.random()*4);
- const audio=new Audio(new URL(`sounds/reactions/${reaction}${clip}.mp3`,document.baseURI));
- audio.play().catch(error=>console.warn('Answer reaction sound could not be played.',error));
+function playAnswerSounds(correct,animationDuration){
+ const endAt=performance.now()+animationDuration;
+ return new Promise(resolve=>{
+  let activeAudio=null;
+  let soundsPlayed=0;
+  let stopped=false;
+  const finishAfterAnimation=()=>{
+   if(stopped)return;
+   stopped=true;
+   cancelAnswerSounds=null;
+   window.setTimeout(resolve,Math.max(0,endAt-performance.now()));
+  };
+  if(!allowSound){
+   finishAfterAnimation();
+   return;
+  }
+  cancelAnswerSounds=()=>{
+   activeAudio?.pause();
+   activeAudio=null;
+   finishAfterAnimation();
+  };
+  const playNext=()=>{
+   if(stopped)return;
+   const reaction=correct?'yay':'nay';
+   const clip=1+Math.floor(Math.random()*4);
+   const audio=new Audio(new URL(`sounds/reactions/${reaction}${clip}.mp3`,document.baseURI));
+   activeAudio=audio;
+   soundsPlayed++;
+   let completed=false;
+   const playbackFailed=error=>{
+    if(completed||stopped)return;
+    completed=true;
+    console.warn('Answer reaction sound could not be played.',error);
+    finishAfterAnimation();
+   };
+   audio.onended=()=>{
+    if(completed||stopped)return;
+    completed=true;
+    activeAudio=null;
+    if(soundsPlayed<2||performance.now()<endAt){
+     playNext();
+    }else{
+     stopped=true;
+     cancelAnswerSounds=null;
+     resolve();
+    }
+   };
+   audio.onerror=()=>playbackFailed(new Error('Reaction sound failed to load.'));
+   audio.play().catch(playbackFailed);
+  };
+  playNext();
+ });
 }
 
 function choose(value,answer){
  if(answered)return;
  answered=true;
- playAnswerSound(value===answer);
+ const correct=value===answer;
  stepResults[index]=value===answer;
  updateDots();
  document.querySelectorAll('.answer').forEach(button=>{
@@ -431,13 +483,13 @@ function choose(value,answer){
   score+=10;
   document.querySelector('#score').textContent=score;
   document.querySelector('#feedback').textContent='Ügyes vagy!';
-  reactToAnswer('joy');
-  setTimeout(next,4100);
+  const animationDuration=reactToAnswer('joy');
+  playAnswerSounds(correct,animationDuration).then(next);
  }else{
   incorrectGuesses++;
   document.querySelector('#feedback').textContent=`Nem egészen — a helyes válasz: ${answer}.`;
-  reactToAnswer('faint');
-  setTimeout(next,4100);
+  const animationDuration=reactToAnswer('faint');
+  playAnswerSounds(correct,animationDuration).then(next);
  }
 }
 
@@ -459,9 +511,12 @@ document.querySelector('#tip').onclick=playCountingTip;
 soundButton.onclick=()=>{
  allowSound=!allowSound;
  updateSoundButton();
- if(!allowSound&&'speechSynthesis' in window){
-  speechSynthesis.cancel();
-  tipRunId++;
+ if(!allowSound){
+  cancelAnswerSounds?.();
+  if('speechSynthesis' in window){
+   speechSynthesis.cancel();
+   tipRunId++;
+  }
  }
 };
 updateSoundButton();
