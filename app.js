@@ -416,10 +416,7 @@ function choose(value,answer){
  updateDots();
  document.querySelectorAll('.answer').forEach(button=>{
   button.disabled=true;
-  if(Number(button.textContent)===value&&value!==answer){
-   button.style.opacity='.55';
-   button.style.filter='grayscale(.7)';
-  }
+  button.classList.toggle('not-selected',Number(button.textContent)!==value);
  });
  if(value===answer){
   score+=10;
