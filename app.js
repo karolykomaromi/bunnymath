@@ -409,9 +409,17 @@ function loadTask(){
  });
 }
 
+function playAnswerSound(correct){
+ const reaction=correct?'yay':'nay';
+ const clip=1+Math.floor(Math.random()*4);
+ const audio=new Audio(new URL(`sounds/reactions/${reaction}${clip}.mp3`,document.baseURI));
+ audio.play().catch(error=>console.warn('Answer reaction sound could not be played.',error));
+}
+
 function choose(value,answer){
  if(answered)return;
  answered=true;
+ playAnswerSound(value===answer);
  stepResults[index]=value===answer;
  updateDots();
  document.querySelectorAll('.answer').forEach(button=>{
