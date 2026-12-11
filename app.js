@@ -416,7 +416,7 @@ function choose(value,answer){
  updateDots();
  document.querySelectorAll('.answer').forEach(button=>{
   button.disabled=true;
-  button.classList.toggle('not-selected',Number(button.textContent)!==value);
+  button.classList.toggle('is-incorrect',Number(button.textContent)!==answer);
  });
  if(value===answer){
   score+=10;
