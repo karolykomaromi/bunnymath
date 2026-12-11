@@ -396,7 +396,6 @@ function loadTask(){
  document.querySelector('#equation').textContent=`${task.a} × ${task.b} = ?`;
  document.querySelector('#hint').textContent='Számold meg az állatkákat!';
  document.querySelector('#feedback').textContent='Kattints a helyes válaszra!';
- document.querySelector('#yayText').textContent='SZUPER!';
  updateDots();
  renderGroups(task.a,task.b);
  const answers=document.querySelector('#answers');
@@ -425,14 +424,12 @@ function choose(value,answer){
  if(value===answer){
   score+=10;
   document.querySelector('#score').textContent=score;
-  document.querySelector('#feedback').textContent='Ügyes vagy! ⭐';
-  document.querySelector('#yayText').textContent='ÜGYES VAGY!';
+  document.querySelector('#feedback').textContent='Ügyes vagy!';
   reactToAnswer('joy');
   setTimeout(next,4100);
  }else{
   incorrectGuesses++;
   document.querySelector('#feedback').textContent=`Nem egészen — a helyes válasz: ${answer}.`;
-  document.querySelector('#yayText').textContent='PRÓBÁLD ÚJRA!';
   reactToAnswer('faint');
   setTimeout(next,4100);
  }

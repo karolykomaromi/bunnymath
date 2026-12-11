@@ -28,7 +28,6 @@ body{
  box-shadow:0 5px 15px #42345a35;
 }
 .points{padding:9px 20px;display:flex;gap:12px;align-items:center;font-weight:900}
-.star{font-size:38px;color:#ffcb45;text-shadow:0 2px 2px #c38b28}
 .points small{display:block;font-size:13px;letter-spacing:.7px}
 .points strong{font-size:29px;line-height:1}
 .progress{
@@ -109,8 +108,6 @@ body{
  box-shadow:0 7px 15px #42345a35;cursor:pointer;font-size:16px;
 }
 .tip span{display:block;font-size:29px}
-.yay{position:absolute;z-index:5;right:1.3%;bottom:7%;font-size:54px;text-align:center}
-.yay small{display:block;background:#9a59bd;color:white;font-size:15px;border-radius:14px;padding:8px 12px}
 .overlay{
  position:absolute;inset:0;background:#34294b99;z-index:10;
  display:none;align-items:center;justify-content:center;padding:20px;
@@ -141,7 +138,6 @@ body{
  .points{padding:6px 10px;border-radius:17px;gap:7px}
  .points strong{font-size:21px}
  .points small{font-size:10px}
- .star{font-size:25px}
  .progress{top:72px;min-width:210px;padding:6px 12px}
  .progress b{font-size:13px}
  .dots{gap:6px}
@@ -160,6 +156,4 @@ body{
  .feedback{font-size:12px;margin-top:8px;min-height:16px}
  .tip{left:8px;bottom:34%;padding:5px 9px;font-size:11px}
  .tip span{font-size:20px}
- .yay{right:8px;bottom:34%;font-size:30px}
- .yay small{font-size:10px;padding:5px 8px}
 }
