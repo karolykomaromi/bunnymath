@@ -410,6 +410,7 @@ function loadTask(){
 }
 
 function playAnswerSound(correct){
+ if(!allowSound)return;
  const reaction=correct?'yay':'nay';
  const clip=1+Math.floor(Math.random()*4);
  const audio=new Audio(new URL(`sounds/reactions/${reaction}${clip}.mp3`,document.baseURI));
