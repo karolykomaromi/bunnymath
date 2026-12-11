@@ -439,7 +439,8 @@ function playAnswerSounds(correct,animationDuration){
   const playNext=()=>{
    if(stopped)return;
    const reaction=correct?'yay':'nay';
-   const clip=1+Math.floor(Math.random()*4);
+   const clipCount=correct?3:2;
+   const clip=1+Math.floor(Math.random()*clipCount);
    const audio=new Audio(new URL(`sounds/reactions/${reaction}${clip}.mp3`,document.baseURI));
    activeAudio=audio;
    soundsPlayed++;
