@@ -14,7 +14,8 @@ scene.fog=new THREE.Fog(0x9ab968,65,110);
 const camera=new THREE.PerspectiveCamera(37,innerWidth/innerHeight,.1,100);
 camera.position.set(0,12,25);
 camera.lookAt(0,1,0);
-scene.add(new THREE.HemisphereLight(0xfff4d8,0x647d3f,2.1));
+const hemisphere=new THREE.HemisphereLight(0xfff4d8,0x647d3f,2.1);
+scene.add(hemisphere);
 const sun=new THREE.DirectionalLight(0xfff1d2,2.4);
 sun.position.set(-7,15,10);
 sun.castShadow=true;
@@ -33,6 +34,26 @@ const mats={
  tan:mat(0xc38a4c),orange:mat(0xe8752d),yellow:mat(0xffcf35),gray:mat(0x85858a),
  belly:mat(0xffe6c6),eye:mat(0x151313),grass:mat(0x83a83e),edge:mat(0x688d36)
 };
+
+const starPositions=[];
+for(let i=0;i<180;i++){
+ const angle=Math.random()*Math.PI*2;
+ const radius=22+Math.random()*52;
+ starPositions.push(Math.cos(angle)*radius,7+Math.random()*32,Math.sin(angle)*radius-18);
+}
+const starGeometry=new THREE.BufferGeometry();
+starGeometry.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
+const stars=new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xfff6c9,size:.09,sizeAttenuation:true,transparent:true,opacity:.9}));
+scene.add(stars);
+
+const fireflies=[];
+for(let i=0;i<18;i++){
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xffec79,transparent:true,opacity:.7}));
+ glow.position.set((Math.random()-.5)*20,1+Math.random()*3,(Math.random()-.5)*16);
+ glow.userData.phase=Math.random()*Math.PI*2;
+ scene.add(glow);
+ fireflies.push(glow);
+}
 
 function sphere(parent,material,x,y,z,sx,sy=sx,sz=sx){
  const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),material);
@@ -280,9 +301,52 @@ function resize(){
  camera.updateProjectionMatrix();
 }
 
+let nightMode=true;
+function applyNightMode(enabled){
+ nightMode=enabled;
+ document.body.classList.toggle('night',enabled);
+ stars.visible=enabled;
+ fireflies.forEach(firefly=>{firefly.visible=enabled});
+ if(enabled){
+  scene.fog=new THREE.Fog(0x0b1830,58,105);
+  ground.material.color.set(0x1d3b35);
+  mats.grass.color.set(0x2d5a45);
+  mats.edge.color.set(0x18372f);
+  hemisphere.color.set(0x8faeff);
+  hemisphere.groundColor.set(0x1a2838);
+  hemisphere.intensity=1.35;
+  sun.color.set(0xb4c7ff);
+  sun.intensity=1.35;
+  renderer.toneMappingExposure=.72;
+ }else{
+  scene.fog=new THREE.Fog(0x9ab968,65,110);
+  ground.material.color.set(0x9fbd62);
+  mats.grass.color.set(0x83a83e);
+  mats.edge.color.set(0x688d36);
+  hemisphere.color.set(0xfff4d8);
+  hemisphere.groundColor.set(0x647d3f);
+  hemisphere.intensity=2.1;
+  sun.color.set(0xfff1d2);
+  sun.intensity=2.4;
+  renderer.toneMappingExposure=1.15;
+ }
+ const themeButton=document.querySelector('#theme');
+ themeButton.textContent=enabled?'🌙':'☀️';
+ themeButton.title=enabled?'Nappali mód':'Éjszakai mód';
+ themeButton.setAttribute('aria-label',themeButton.title);
+}
+
 function animate(){
  requestAnimationFrame(animate);
  const now=performance.now();
+ if(nightMode){
+  fireflies.forEach(firefly=>{
+   const phase=firefly.userData.phase+now*.0012;
+   firefly.position.y=1+((firefly.position.y-1)*.996)+Math.sin(phase)*.002;
+   firefly.position.x+=Math.sin(phase*.7)*.002;
+   firefly.material.opacity=.55+Math.sin(phase*2)*.35;
+  });
+ }
  jumpingAnimals=jumpingAnimals.filter(({animal,start,duration,kind,amplitude,tilt,cycles})=>{
   if(now<start)return true;
   const progress=Math.min((now-start)/duration,1);
@@ -530,6 +594,16 @@ soundButton.onclick=()=>{
  }
 };
 updateSoundButton();
+
+const themeButton=document.querySelector('#theme');
+let savedTheme='night';
+try{savedTheme=localStorage.getItem('bunnymath-theme')||'night';}catch{}
+nightMode=savedTheme==='night';
+applyNightMode(nightMode);
+themeButton.onclick=()=>{
+ applyNightMode(!nightMode);
+ try{localStorage.setItem('bunnymath-theme',nightMode?'night':'day');}catch{}
+};
 
 document.querySelector('#settings').onclick=()=>{
  document.querySelector('#modalTitle').textContent='Beállítások';
