@@ -420,6 +420,7 @@ function playAnswerSounds(correct,animationDuration){
  return new Promise(resolve=>{
   let activeAudio=null;
   let soundsPlayed=0;
+  let lastClip=null;
   let stopped=false;
   const finishAfterAnimation=()=>{
    if(stopped)return;
@@ -439,8 +440,14 @@ function playAnswerSounds(correct,animationDuration){
   const playNext=()=>{
    if(stopped)return;
    const reaction=correct?'yay':'nay';
-   const clipCount=correct?3:2;
-   const clip=1+Math.floor(Math.random()*clipCount);
+   let clip;
+   if(correct){
+    const choices=[1,2,3].filter(candidate=>candidate!==lastClip);
+    clip=choices[Math.floor(Math.random()*choices.length)];
+   }else{
+    clip=soundsPlayed+1;
+   }
+   lastClip=clip;
    const audio=new Audio(new URL(`sounds/reactions/${reaction}${clip}.mp3`,document.baseURI));
    activeAudio=audio;
    soundsPlayed++;
@@ -455,7 +462,9 @@ function playAnswerSounds(correct,animationDuration){
     if(completed||stopped)return;
     completed=true;
     activeAudio=null;
-    if(soundsPlayed<2||performance.now()<endAt){
+    if(!correct&&soundsPlayed>=2){
+     finishAfterAnimation();
+    }else if(soundsPlayed<2||performance.now()<endAt){
      playNext();
     }else{
      stopped=true;
