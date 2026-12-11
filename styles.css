@@ -5,6 +5,33 @@ body{
  color:#40336f;
  background:linear-gradient(180deg,#bcb9e9 0%,#d7c8ec 13%,#8caf5b 14%,#b5c86c 76%,#aebce0 77%);
 }
+body.night{
+ color:#eeeaff;
+ background:linear-gradient(180deg,#090b22 0%,#17183e 56%,#172b3e 57%,#0c1a28 100%);
+}
+.night-sky{display:none;position:absolute;inset:0 0 23%;z-index:0;overflow:hidden;pointer-events:none;
+ background:
+ radial-gradient(circle at 11% 19%,#fff 0 1px,transparent 1.5px),
+ radial-gradient(circle at 24% 8%,#fff7ba 0 1px,transparent 1.5px),
+ radial-gradient(circle at 39% 26%,#fff 0 1.2px,transparent 1.8px),
+ radial-gradient(circle at 58% 12%,#bcdcff 0 1px,transparent 1.5px),
+ radial-gradient(circle at 72% 21%,#fff 0 1.2px,transparent 1.8px),
+ radial-gradient(circle at 86% 9%,#fff7ba 0 1px,transparent 1.5px),
+ radial-gradient(circle at 93% 30%,#fff 0 1px,transparent 1.5px),
+ radial-gradient(ellipse at 50% 100%,#263d64 0,#11172f 68%,#090b22 100%);
+}
+.night-sky::before,.night-sky::after{content:"";position:absolute;left:-8%;right:-8%;bottom:-7px;height:24%;
+ clip-path:polygon(0 48%,8% 38%,15% 50%,23% 24%,32% 48%,42% 20%,53% 49%,64% 31%,73% 51%,84% 24%,92% 44%,100% 32%,100% 100%,0 100%);
+ background:#0b1728;
+}
+.night-sky::after{bottom:-24px;height:20%;background:#07111e;opacity:.9}
+.moon{position:absolute;right:10%;top:9%;width:78px;height:78px;border-radius:50%;
+ background:#fff4bd;box-shadow:0 0 24px #fff0a8,0 0 60px #a9cfff66;
+}
+.moon::after{content:"";position:absolute;width:68px;height:68px;border-radius:50%;left:-18px;top:-8px;background:#11172f}
+.meadow{background:linear-gradient(90deg,#7e9f62,#557b68 55%,#6d9061)}
+body.night .meadow{background:linear-gradient(90deg,#1f443c,#183a3c 55%,#294a40);opacity:.8}
+body.night .night-sky{display:block}
 #scene{
  position:absolute;
  inset:0;
@@ -48,6 +75,20 @@ body{
  box-shadow:0 5px 12px #42345a35;
 }
 .tool.settings{background:linear-gradient(#ffe18b,#efad38);color:#835016}
+.tool.theme{background:linear-gradient(#6c82b9,#38446f);color:#fff4bd}
+body.night .points,body.night .progress,body.night .prompt{
+ background:#202640;border-color:#3e4969;color:#f7f3df;box-shadow:0 5px 15px #02040c66;
+}
+body.night .panel{
+ background:linear-gradient(145deg,#252945,#171c32);border-color:#404866;
+ box-shadow:0 7px 0 #101426,0 12px 24px #02040c66;
+}
+body.night .equation{color:#fff4bd}
+body.night .hint,body.night .feedback{background:#171c32;color:#cdd6ef}
+body.night .feedback{background:transparent}
+body.night .modal{background:#202640;border-color:#465170;color:#f7f3df;box-shadow:0 7px 0 #101426}
+body.night .setting-control small{color:#cdd6ef}
+body.night .tip{background:linear-gradient(#34415f,#202841);border-color:#465170;color:#fff4bd}
 .prompt{
  position:absolute;z-index:3;top:13.5%;left:50%;transform:translateX(-50%);
  width:max-content;max-width:90vw;background:#fff8e9;
